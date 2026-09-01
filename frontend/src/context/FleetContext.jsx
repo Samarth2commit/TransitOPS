@@ -5,122 +5,94 @@ const FleetContext = createContext();
 export const useFleet = () => useContext(FleetContext);
 
 // Initial Seed Data aligned with PDF Plan
-const INITIAL_VEHICLES = [
-  { id: 'v-1', reg: 'TX-12-AB-3456', name: 'Truck-03 (Volvo FH16)', model: 'Volvo FH16', type: 'Heavy Truck', capacity: 20000, odometer: 42300, cost: 6500000, status: 'Available', avgFuel: 8.2, year: 2024 },
-  { id: 'v-2', reg: 'MH-04-XY-9876', name: 'Container-01 (Tata Prima)', model: 'Tata Prima 4928.S', type: 'Container', capacity: 15000, odometer: 78500, cost: 4200000, status: 'On Trip', avgFuel: 10.5, year: 2023 },
-  { id: 'v-3', reg: 'DL-01-ZA-1122', name: 'Van-05 (Eicher Pro)', model: 'Eicher Pro 2049', type: 'Mini Truck', capacity: 5000, odometer: 31200, cost: 1800000, status: 'Available', avgFuel: 6.8, year: 2024 },
-  { id: 'v-4', reg: 'MH-12-PQ-5544', name: 'Truck-08 (BharatBenz 2823)', model: 'BharatBenz 2823R', type: 'Heavy Truck', capacity: 18000, odometer: 96400, cost: 5800000, status: 'In Shop', avgFuel: 9.0, year: 2022 },
-  { id: 'v-5', reg: 'KA-05-MN-7788', name: 'Van-02 (Mahindra Furio)', model: 'Mahindra Furio 7', type: 'LCV', capacity: 4500, odometer: 18500, cost: 1650000, status: 'Available', avgFuel: 6.2, year: 2025 },
-  { id: 'v-6', reg: 'GJ-01-BK-9900', name: 'Trailer-09 (Ashok Leyland)', model: 'Leyland 4019', type: 'Trailer', capacity: 25000, odometer: 112000, cost: 7200000, status: 'Available', avgFuel: 11.8, year: 2021 }
-];
-
-const INITIAL_DRIVERS = [
-  { id: 'd-1', name: 'Amit Verma', license: 'MH14-2018009231', category: 'Heavy Transport', expiryDate: '2027-11-20', phone: '+91 98234 11223', score: 95, status: 'Available', tripsCompleted: 142 },
-  { id: 'd-2', name: 'Jane Smith', license: 'DL04-2019887711', category: 'Container & Hazmat', expiryDate: '2028-04-15', phone: '+91 98450 33445', score: 92, status: 'On Trip', tripsCompleted: 98 },
-  { id: 'd-3', name: 'Bob Wilson', license: 'DL01-2015003322', category: 'Commercial LCV', expiryDate: new Date(Date.now() + 6 * 86400000).toISOString().split('T')[0], phone: '+91 98110 55667', score: 74, status: 'Available', tripsCompleted: 64 }, // Expires in 6 days
-  { id: 'd-4', name: 'Rajesh Kumar', license: 'KA05-2016004455', category: 'Heavy Multi-Axle', expiryDate: '2026-12-31', phone: '+91 98770 99881', score: 88, status: 'Available', tripsCompleted: 112 },
-  { id: 'd-5', name: 'Vikram Singh', license: 'GJ01-2014001199', category: 'Heavy Commercial', expiryDate: '2025-01-10', phone: '+91 99001 22334', score: 45, status: 'Suspended', tripsCompleted: 35 } // Suspended & Expired
-];
-
-const INITIAL_TRIPS = [
-  { 
-    id: 't-101', 
-    tripNumber: 'TRIP-101', 
-    source: 'Mumbai Port Gate 4', 
-    destination: 'Delhi NCR Logistics Hub', 
-    cargoWeight: 14500, 
-    distance: 1420, 
-    vehicleId: 'v-2', 
-    vehicleName: 'Container-01 (Tata Prima)', 
-    vehicleReg: 'MH-04-XY-9876', 
-    driverId: 'd-2', 
-    driverName: 'Jane Smith', 
-    status: 'On Trip', 
-    startOdometer: 77080, 
-    dispatchedAt: 'Yesterday, 08:30 AM' 
-  },
-  { 
-    id: 't-102', 
-    tripNumber: 'TRIP-102', 
-    source: 'Surat Textile Zone', 
-    destination: 'Mumbai Central Depot', 
-    cargoWeight: 4200, 
-    distance: 280, 
-    vehicleId: 'v-3', 
-    vehicleName: 'Van-05 (Eicher Pro)', 
-    vehicleReg: 'DL-01-ZA-1122', 
-    driverId: 'd-1', 
-    driverName: 'Amit Verma', 
-    status: 'Completed', 
-    startOdometer: 30920, 
-    endOdometer: 31200, 
-    completedAt: 'Today, 06:15 AM' 
-  }
-];
-
-const INITIAL_MAINTENANCE = [
-  { id: 'm-1', vehicleId: 'v-4', vehicleName: 'Truck-08 (BharatBenz 2823)', type: 'Brake System Overhaul', description: 'Front brake drum scoring and hydraulic fluid pressure check', cost: 18500, status: 'In Progress', createdAt: '2026-08-30' },
-  { id: 'm-2', vehicleId: 'v-1', vehicleName: 'Truck-03 (Volvo FH16)', type: 'Scheduled 40K Service', description: 'Engine oil, fuel filter replacement, and alignment check', cost: 12400, status: 'Completed', createdAt: '2026-08-15', completedAt: '2026-08-16' }
-];
-
-const INITIAL_FUEL_LOGS = [
-  { id: 'f-1', date: '2026-08-31', vehicleId: 'v-3', vehicleName: 'Van-05 (Eicher Pro)', liters: 35.0, distance: 300, expectedFuel: 24.6, deviation: 42.3, cost: 3325, severity: 'High Risk', reason: 'Excessive fuel deviation (+42.3%). Suspected siphonage or severe fuel line leak.', action: 'Create alert + notify Financial Analyst' },
-  { id: 'f-2', date: '2026-08-30', vehicleId: 'v-1', vehicleName: 'Truck-03 (Volvo FH16)', liters: 82.0, distance: 1000, expectedFuel: 82.0, deviation: 0.0, cost: 7790, severity: 'Normal', reason: 'Fuel consumption strictly within standard operating bounds.', action: 'Store record' },
-  { id: 'f-3', date: '2026-08-28', vehicleId: 'v-2', vehicleName: 'Container-01 (Tata Prima)', liters: 155.0, distance: 1400, expectedFuel: 147.0, deviation: 5.4, cost: 14725, severity: 'Normal', reason: 'Standard highway long-haul burn rate.', action: 'Store record' }
-];
-
-const INITIAL_EXPENSES = [
-  { id: 'e-1', vehicleId: 'v-3', category: 'Fuel', amount: 3325, description: '35L Diesel refill (Anomalous Entry)', date: '2026-08-31' },
-  { id: 'e-2', vehicleId: 'v-2', category: 'Toll', amount: 2450, description: 'Mumbai-Delhi FASTag tolls', date: '2026-08-30' },
-  { id: 'e-3', vehicleId: 'v-4', category: 'Maintenance', amount: 18500, description: 'Brake drum overhaul', date: '2026-08-30' },
-  { id: 'e-4', vehicleId: 'v-2', category: 'Driver Allowance', amount: 2000, description: 'Long-haul night food stipend', date: '2026-08-29' }
-];
-
-const INITIAL_NOTIFICATIONS = [
-  { id: 'n-1', recipient: 'Safety Officer', type: 'LICENSE_EXPIRY', channel: 'SMS', message: 'CRITICAL: Driver Bob Wilson license expires in 6 days (Cat: Commercial LCV).', time: '10 mins ago', severity: 'warning' },
-  { id: 'n-2', recipient: 'Financial Analyst', type: 'FUEL_ANOMALY', channel: 'WhatsApp', message: 'HIGH RISK: Van-05 recorded abnormal fuel consumption deviation (+42.3% • 35L filled vs 24.6L expected).', time: '35 mins ago', severity: 'danger' },
-  { id: 'n-3', recipient: 'Driver', type: 'TRIP_DISPATCH', channel: 'SMS', message: 'TransitOps: You have been assigned Trip #101: Mumbai -> Delhi on Container-01.', time: '1 hour ago', severity: 'info' },
-  { id: 'n-4', recipient: 'Fleet Manager', type: 'MAINTENANCE_DUE', channel: 'SMS', message: 'Fleet Health: 2 vehicles approaching scheduled 50,000km overhaul milestone.', time: '3 hours ago', severity: 'warning' }
-];
+// Initial Seed Data set to empty for real data entry
+const INITIAL_VEHICLES = [];
+const INITIAL_DRIVERS = [];
+const INITIAL_TRIPS = [];
+const INITIAL_MAINTENANCE = [];
+const INITIAL_FUEL_LOGS = [];
+const INITIAL_EXPENSES = [];
+const INITIAL_NOTIFICATIONS = [];
 
 export const FleetProvider = ({ children }) => {
-  // Persistent state initialized from localStorage with fallback to rich seed data
+  // Persistent state initialized from localStorage with fallback to clean empty arrays
   const [vehicles, setVehicles] = useState(() => {
     const saved = localStorage.getItem('transitops_vehicles');
-    return saved ? JSON.parse(saved) : INITIAL_VEHICLES;
+    if (!saved) return INITIAL_VEHICLES;
+    const parsed = JSON.parse(saved);
+    // Filter out old seed data if present
+    const clean = parsed.filter(v => !['v-1', 'v-2', 'v-3', 'v-4', 'v-5', 'v-6'].includes(v.id));
+    return clean;
   });
 
   const [drivers, setDrivers] = useState(() => {
     const saved = localStorage.getItem('transitops_drivers');
-    return saved ? JSON.parse(saved) : INITIAL_DRIVERS;
+    if (!saved) return INITIAL_DRIVERS;
+    const parsed = JSON.parse(saved);
+    const clean = parsed.filter(d => !['d-1', 'd-2', 'd-3', 'd-4', 'd-5'].includes(d.id));
+    return clean;
   });
 
   const [trips, setTrips] = useState(() => {
     const saved = localStorage.getItem('transitops_trips');
-    return saved ? JSON.parse(saved) : INITIAL_TRIPS;
+    if (!saved) return INITIAL_TRIPS;
+    const parsed = JSON.parse(saved);
+    const clean = parsed.filter(t => !['t-101', 't-102'].includes(t.id));
+    return clean;
   });
 
   const [maintenanceLogs, setMaintenanceLogs] = useState(() => {
     const saved = localStorage.getItem('transitops_maintenance');
-    return saved ? JSON.parse(saved) : INITIAL_MAINTENANCE;
+    if (!saved) return INITIAL_MAINTENANCE;
+    const parsed = JSON.parse(saved);
+    const clean = parsed.filter(m => !['m-1', 'm-2'].includes(m.id));
+    return clean;
   });
 
   const [fuelLogs, setFuelLogs] = useState(() => {
     const saved = localStorage.getItem('transitops_fuel_logs');
-    return saved ? JSON.parse(saved) : INITIAL_FUEL_LOGS;
+    if (!saved) return INITIAL_FUEL_LOGS;
+    const parsed = JSON.parse(saved);
+    const clean = parsed.filter(f => !['f-1', 'f-2', 'f-3'].includes(f.id));
+    return clean;
   });
 
   const [expenses, setExpenses] = useState(() => {
     const saved = localStorage.getItem('transitops_expenses');
-    return saved ? JSON.parse(saved) : INITIAL_EXPENSES;
+    if (!saved) return INITIAL_EXPENSES;
+    const parsed = JSON.parse(saved);
+    const clean = parsed.filter(e => !['e-1', 'e-2', 'e-3', 'e-4'].includes(e.id));
+    return clean;
   });
 
   const [notifications, setNotifications] = useState(() => {
     const saved = localStorage.getItem('transitops_notifications');
-    return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
+    if (!saved) return INITIAL_NOTIFICATIONS;
+    const parsed = JSON.parse(saved);
+    const clean = parsed.filter(n => !['n-1', 'n-2', 'n-3', 'n-4'].includes(n.id));
+    return clean;
   });
 
   const [toastMessage, setToastMessage] = useState(null);
+
+  const clearAllData = () => {
+    setVehicles([]);
+    setDrivers([]);
+    setTrips([]);
+    setMaintenanceLogs([]);
+    setFuelLogs([]);
+    setExpenses([]);
+    setNotifications([]);
+    localStorage.removeItem('transitops_vehicles');
+    localStorage.removeItem('transitops_drivers');
+    localStorage.removeItem('transitops_trips');
+    localStorage.removeItem('transitops_maintenance');
+    localStorage.removeItem('transitops_fuel_logs');
+    localStorage.removeItem('transitops_expenses');
+    localStorage.removeItem('transitops_notifications');
+    showToast('All local cache cleared! Starting clean with real data.', 'info');
+  };
+
 
   // Sync to localStorage
   useEffect(() => {
@@ -661,7 +633,8 @@ export const FleetProvider = ({ children }) => {
     logFuelEntry,
     addExpense,
     runHackathonDemoSimulation,
-    exportToCSV
+    exportToCSV,
+    clearAllData
   };
 
   return (

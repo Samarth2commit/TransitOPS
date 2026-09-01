@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 
 export default function Navbar() {
   const { currentUser, demoRole, setDemoRole, logout } = useAuth();
-  const { notifications, runHackathonDemoSimulation } = useFleet();
+  const { notifications, runHackathonDemoSimulation, clearAllData } = useFleet();
   const [showNotifs, setShowNotifs] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
 
@@ -119,6 +119,16 @@ export default function Navbar() {
                 <p className="text-xs font-bold text-slate-800">{currentUser?.email || 'manager@transitops.com'}</p>
                 <p className="text-[11px] text-slate-500">Access: {demoRole}</p>
               </div>
+              <button
+                onClick={() => {
+                  setShowUserMenu(false);
+                  clearAllData();
+                }}
+                className="w-full text-left px-4 py-2 text-xs text-amber-700 hover:bg-amber-50 flex items-center space-x-2 font-medium transition"
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
+                <span>Clear Cache (Real Data Only)</span>
+              </button>
               <button
                 onClick={() => {
                   setShowUserMenu(false);
