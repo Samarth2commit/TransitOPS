@@ -269,6 +269,26 @@ main table th { letter-spacing: .04em; }
   .driver-tools summary { @apply cursor-pointer text-sm font-bold text-teal-800 hover:text-teal-950; }
 }
 
+/* Phones: turn wide tables into labelled cards so status and actions stay visible. */
+@media (max-width: 639px) {
+  table.stack-table, table.stack-table tbody { display: block; width: 100%; }
+  table.stack-table thead { display: none; }
+  table.stack-table tr {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px;
+    padding: 14px 16px; border-bottom: 1px solid rgb(226 232 240 / .9);
+  }
+  table.stack-table td { display: block; min-width: 0; padding: 0 !important; text-align: left !important; overflow-wrap: anywhere; }
+  table.stack-table td[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: 2px;
+    font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64748b;
+  }
+  table.stack-table td:first-child, table.stack-table td:last-child { grid-column: 1 / -1; }
+  table.stack-table td:first-child::before { display: none; }
+  table.stack-table td:last-child[data-label]::before { display: none; }
+  table.stack-table td:last-child > div { justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+  table.stack-table td button { min-height: 40px; }
+}
+
 @media print {
   body:has(.printing) * { visibility: hidden; }
   body:has(.printing) .printing, body:has(.printing) .printing * { visibility: visible; }
