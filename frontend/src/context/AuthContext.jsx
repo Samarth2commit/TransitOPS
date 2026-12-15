@@ -1,136 +1,82 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { auth, loginWithGoogle, logout as firebaseLogout } from '../services/firebase';
+import { useEffect, useState } from 'react';
+import { AuthContext } from './contexts';
 import { onAuthStateChanged } from 'firebase/auth';
+import { auth, loginWithGoogle, logout as firebaseLogout } from '../services/firebase';
+import { apiService } from '../services/apiService';
+import { attemptLogin, previewSession, clearPreview, demoRoles } from '../domain/session';
 
-const AuthContext = createContext();
+const demoEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO === 'true';
 
-export const useAuth = () => useContext(AuthContext);
-
-export const AuthProvider = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem('transitops_demo_user');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return null;
-      }
-    }
-    // Default active user for instant demo experience
-    return {
-      uid: 'demo-fleet-manager',
-      email: 'manager@transitops.com',
-      displayName: 'Fleet Manager',
-      role: 'Fleet Manager'
-    };
-  });
-
-  const [demoRole, setDemoRole] = useState(() => {
-    return localStorage.getItem('transitops_demo_role') || 'Fleet Manager';
-  });
-
-  const [loading, setLoading] = useState(false);
+export default function AuthProvider({ children }) {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    // Sync with Firebase auth if user signs in with Google
-    let unsubscribe = () => {};
-    try {
-      if (auth) {
-        unsubscribe = onAuthStateChanged(auth, async (user) => {
-          if (user) {
-            const mappedUser = {
-              uid: user.uid,
-              email: user.email,
-              displayName: user.displayName || user.email.split('@')[0],
-              role: demoRole
-            };
-            setCurrentUser(mappedUser);
-            localStorage.setItem('transitops_demo_user', JSON.stringify(mappedUser));
-          }
-        });
+    let version = 0;
+    const unsubscribe = onAuthStateChanged(auth, async user => {
+      const request = ++version;
+      if (!user) {
+        setCurrentUser(previewSession(sessionStorage, demoEnabled));
+        setLoading(false);
+        setBusy(false);
+        return;
       }
-    } catch (e) {
-      console.warn("Firebase Auth listener initialized in offline/demo mode");
-    }
-
-    return () => unsubscribe();
-  }, [demoRole]);
-
-  const changeDemoRole = (newRole) => {
-    setDemoRole(newRole);
-    localStorage.setItem('transitops_demo_role', newRole);
-    if (currentUser) {
-      const updated = { ...currentUser, role: newRole };
-      setCurrentUser(updated);
-      localStorage.setItem('transitops_demo_user', JSON.stringify(updated));
-    }
-  };
-
-  const loginAsRole = (roleName) => {
-    const roleUsers = {
-      'Fleet Manager': {
-        uid: 'demo-fm-01',
-        email: 'manager@transitops.com',
-        displayName: 'Rahul Sharma (Fleet Mgr)',
-        role: 'Fleet Manager'
-      },
-      'Driver': {
-        uid: 'demo-dr-02',
-        email: 'driver.amit@transitops.com',
-        displayName: 'Amit Verma (Senior Driver)',
-        role: 'Driver'
-      },
-      'Safety Officer': {
-        uid: 'demo-so-03',
-        email: 'safety@transitops.com',
-        displayName: 'Dr. Priya Patel (Safety Head)',
-        role: 'Safety Officer'
-      },
-      'Financial Analyst': {
-        uid: 'demo-fa-04',
-        email: 'finance@transitops.com',
-        displayName: 'Karan Mehta (Cost Analyst)',
-        role: 'Financial Analyst'
+      clearPreview(sessionStorage);
+      setCurrentUser(null);
+      setBusy(true);
+      try {
+        const session = await apiService.session(user);
+        if (version !== request) return;
+        setCurrentUser({ ...session, displayName: session.name || session.email });
+        setError('');
+      } catch (failure) {
+        if (version !== request) return;
+        setError(failure.message);
+        await firebaseLogout().catch(() => setError('Unable to end the Google session. Reload to retry.'));
+      } finally {
+        if (version === request) {
+          setLoading(false);
+          setBusy(false);
+        }
       }
-    };
+    });
+    return () => { version++; unsubscribe(); };
+  }, []);
 
-    const userObj = roleUsers[roleName] || roleUsers['Fleet Manager'];
-    setCurrentUser(userObj);
-    setDemoRole(roleName);
-    localStorage.setItem('transitops_demo_user', JSON.stringify(userObj));
-    localStorage.setItem('transitops_demo_role', roleName);
-  };
-
-  const loginWithGoogleAuth = async () => {
-    try {
-      await loginWithGoogle();
-    } catch (err) {
-      console.warn("Google login failed, activating Fleet Manager demo session:", err);
-      loginAsRole('Fleet Manager');
+  async function login() {
+    setBusy(true);
+    setError('');
+    const failure = await attemptLogin(sessionStorage, loginWithGoogle);
+    if (failure) {
+      setError(failure);
+      setBusy(false);
     }
-  };
+  }
 
-  const logout = async () => {
-    try {
-      await firebaseLogout();
-    } catch (e) {}
+  function loginAsRole(role) {
+    if (auth.currentUser || busy) return;
+    const user = previewSession(sessionStorage, demoEnabled, role);
+    if (!user) return;
+    setError('');
+    setCurrentUser(user);
+  }
+
+  async function logout() {
+    clearPreview(sessionStorage);
     setCurrentUser(null);
-    localStorage.removeItem('transitops_demo_user');
-  };
+    setError('');
+    if (auth.currentUser) {
+      try { await firebaseLogout(); }
+      catch { setError('Google sign-out failed. Check your connection and try again.'); }
+    }
+  }
 
-  const value = {
-    currentUser,
-    role: demoRole,
-    demoRole,
-    setDemoRole: changeDemoRole,
-    loginAsRole,
-    login: loginWithGoogleAuth,
-    logout,
-  };
-
+  if (loading) return <p role="status" className="p-10 text-center">Checking your session…</p>;
   return (
-    <AuthContext.Provider value={value}>
-      {!loading && children}
+    <AuthContext.Provider value={{ currentUser, role: currentUser?.role, apiService, demoEnabled, demoRoles, loginAsRole, login, logout, busy, error }}>
+      {children}
     </AuthContext.Provider>
   );
-};
+}

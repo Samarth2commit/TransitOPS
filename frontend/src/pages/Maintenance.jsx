@@ -2,17 +2,11 @@ import React, { useState } from 'react';
 import { 
   Wrench, 
   Plus, 
-  Search, 
   CheckCircle2, 
-  Clock, 
-  AlertTriangle, 
-  Truck, 
   DollarSign, 
-  X,
-  Check,
-  Calendar
+  X
 } from 'lucide-react';
-import { useFleet } from '../context/FleetContext';
+import { useFleet } from '../context/contexts';
 
 export default function Maintenance() {
   const { 
@@ -50,14 +44,14 @@ export default function Maintenance() {
     return m.status === statusFilter;
   });
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
     if (!formData.vehicleId || !formData.description) {
       alert('Please select a vehicle and enter a description!');
       return;
     }
 
-    const success = addMaintenanceLog(formData);
+    const success = await addMaintenanceLog(formData);
     if (success) {
       setShowLogModal(false);
       setFormData({
@@ -69,12 +63,11 @@ export default function Maintenance() {
     }
   };
 
-  const handleCompleteSubmit = (e) => {
+  const handleCompleteSubmit = async (e) => {
     e.preventDefault();
     if (!completingLog) return;
 
-    completeMaintenanceLog(completingLog.id, completeData.cost, completeData.notes);
-    setCompletingLog(null);
+    if (await completeMaintenanceLog(completingLog.id, completeData.cost, completeData.notes)) setCompletingLog(null);
   };
 
   return (

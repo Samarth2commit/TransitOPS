@@ -9,6 +9,9 @@ lerna-debug.log*
 
 node_modules
 dist
+build
+review-build
+.phase-one.json
 dist-ssr
 *.local
 

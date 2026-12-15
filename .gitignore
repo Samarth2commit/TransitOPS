@@ -1,2 +1,14 @@
 
 frontend/node_modules/
+node_modules/
+.env
+.env.*
+!.env.example
+apps-script/Code.gs
+scripts/.phase-one.json
+output/visuals/
+.firebase/
+firebase-debug*.log
+firestore-debug*.log
+firebase.auth.local.json
+output/private/

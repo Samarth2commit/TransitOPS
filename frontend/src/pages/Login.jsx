@@ -1,108 +1,66 @@
-import React from 'react';
-import { useAuth } from '../context/AuthContext';
+import { ArrowRight, Route, Truck } from 'lucide-react';
 import { Navigate } from 'react-router-dom';
-import { Truck, ShieldCheck, Users, Fuel, Sparkles, ArrowRight } from 'lucide-react';
+import { useAuth } from '../context/contexts';
 
 export default function Login() {
-  const { login, loginAsRole, currentUser } = useAuth();
-
-  if (currentUser) {
-    return <Navigate to="/" replace />;
-  }
-
-  const roleOptions = [
-    {
-      role: 'Fleet Manager',
-      desc: 'Full operational control, dispatching & fleet registry',
-      icon: <Truck className="w-5 h-5 text-blue-500" />,
-      color: 'hover:border-blue-500/50 hover:bg-blue-50/20'
-    },
-    {
-      role: 'Driver',
-      desc: 'Assigned route manifest & QR check-in / check-out',
-      icon: <Users className="w-5 h-5 text-emerald-500" />,
-      color: 'hover:border-emerald-500/50 hover:bg-emerald-50/20'
-    },
-    {
-      role: 'Safety Officer',
-      desc: 'Driver compliance, licensing validity & safety scores',
-      icon: <ShieldCheck className="w-5 h-5 text-amber-500" />,
-      color: 'hover:border-amber-500/50 hover:bg-amber-50/20'
-    },
-    {
-      role: 'Financial Analyst',
-      desc: 'Fuel fraud/anomaly detection, cost analytics & ROI',
-      icon: <Fuel className="w-5 h-5 text-purple-500" />,
-      color: 'hover:border-purple-500/50 hover:bg-purple-50/20'
-    }
-  ];
+  const { currentUser, busy, login, error, demoEnabled, loginAsRole, demoOnly } = useAuth();
+  if (currentUser) return <Navigate to="/" replace />;
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center p-4 relative overflow-hidden">
-      {/* Background ambient glow */}
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
-
-      <div className="w-full max-w-xl bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl shadow-2xl p-8 text-center relative z-10">
-        <div className="flex justify-center mb-6">
-          <div className="p-3 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-2xl text-white shadow-lg shadow-blue-500/30">
-            <Truck className="w-8 h-8" />
-          </div>
+    <main className="grid min-h-dvh bg-white lg:grid-cols-[1.15fr_1fr]">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-[#10243b] px-7 py-8 text-white sm:px-14 lg:p-16">
+        <div className="flex items-center gap-3 text-2xl font-black tracking-tight">
+          <Route aria-hidden className="size-8 text-teal-300" />TransitOPS
         </div>
-        
-        <h1 className="text-3xl font-black text-white tracking-tight">Transit<span className="text-blue-400">OPS</span></h1>
-        <p className="text-slate-400 text-sm mt-1 mb-6">Smart Transport Operations & Decision Intelligence Platform</p>
-
-        {/* 1-Click Role Direct Access (Hackathon & Demo Mode) */}
-        <div className="space-y-3 mb-6 text-left">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Quick Demo Access (Select Role):</span>
-            <span className="text-[10px] font-bold text-blue-400 flex items-center">
-              <Sparkles className="w-3 h-3 mr-1" /> Instant Sign-In
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {roleOptions.map((opt) => (
-              <button
-                key={opt.role}
-                onClick={() => loginAsRole(opt.role)}
-                className={`p-3.5 bg-slate-800/80 border border-slate-700/80 rounded-2xl transition text-left group flex items-start space-x-3 ${opt.color}`}
-              >
-                <div className="p-2 bg-slate-900 rounded-xl shrink-0 group-hover:scale-110 transition">
-                  {opt.icon}
-                </div>
-                <div>
-                  <h3 className="text-xs font-bold text-white group-hover:text-blue-400 transition flex items-center">
-                    {opt.role}
-                    <ArrowRight className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition -translate-x-1 group-hover:translate-x-0" />
-                  </h3>
-                  <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">{opt.desc}</p>
-                </div>
-              </button>
-            ))}
-          </div>
+        <div className="relative z-10 mt-8 lg:mb-auto lg:mt-[13vh]">
+          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl xl:text-6xl">One fleet.<br /><span className="text-teal-300">Every mile.</span></h1>
+          <p className="mt-5 max-w-sm leading-relaxed text-slate-300">Find an available truck, assign a driver and track each dispatch from departure to return.</p>
         </div>
-
-        <div className="relative flex py-2 items-center mb-6">
-          <div className="flex-grow border-t border-slate-800"></div>
-          <span className="flex-shrink mx-4 text-xs text-slate-500 uppercase tracking-wider font-semibold">Or Authenticate</span>
-          <div className="flex-grow border-t border-slate-800"></div>
+        <svg viewBox="0 0 660 300" aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden w-full lg:block">
+          <defs>
+            <pattern id="roads" width="126" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+              <path d="M0 0H126V90H0ZM58 0V90M0 44H126" stroke="#25415c" fill="none" />
+            </pattern>
+          </defs>
+          <path d="M0 0H660V300H0Z" fill="url(#roads)" />
+          <path d="M-20 235L165 153Q181 146 189 162L211 209Q218 226 236 218L433 130Q450 122 460 140L481 188Q489 205 506 197L690 114" stroke="#54e6d1" strokeWidth="4" fill="none" />
+          <g stroke="#54e6d1" strokeWidth="4" fill="#10243b"><circle cx="98" cy="183" r="8" /><circle cx="361" cy="162" r="8" /><circle cx="559" cy="173" r="8" /></g>
+          <g fill="#cce9ee" fontSize="13" fontWeight="600"><text x="75" y="155">Pune</text><text x="310" y="132">Sangamner</text><text x="535" y="144">Nashik</text></g>
+        </svg>
+      </section>
+      <section className="flex items-center justify-center p-7 sm:p-12">
+        <div className="w-full max-w-sm">
+          {import.meta.env.MODE === 'review' || demoOnly ? <>
+            <div className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-teal-700"><Truck className="size-5" aria-hidden />Interactive demo</div>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-950">Dispatch your first truck</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">Take the fleet manager’s seat. Assign a load, step into the driver’s seat and scan a vehicle QR to start the trip.</p>
+            <div className="my-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <p className="flex items-center gap-3 text-lg font-bold text-slate-900">Pune <ArrowRight className="size-4 text-teal-700" /> Nashik</p>
+              <p className="mt-1 text-sm text-slate-600">210 km · 450 kg · Trip 105 · Awaiting acceptance</p>
+            </div>
+            <button onClick={() => loginAsRole('Fleet Manager')} className="flex w-full items-center justify-center gap-3 rounded-xl bg-teal-700 p-3.5 font-bold text-white hover:bg-teal-800">Explore local demo <ArrowRight className="size-5" /></button>
+            <p className="mt-4 text-xs leading-5 text-slate-600">No account needed. Use fictional details only. Records stay in this browser. Email and WhatsApp are off.</p>
+          </> : <>
+          <Truck className="mb-6 size-10 text-teal-700" aria-hidden />
+          <h2 className="text-3xl font-bold tracking-tight text-slate-950">Fleet sign-in</h2>
+          <p className="mb-7 mt-2 text-sm leading-6 text-slate-600">Use the Google account approved by your fleet manager to access shared records.</p>
+          <button disabled={busy} onClick={login} className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 p-3.5 font-semibold text-slate-900 shadow-sm hover:bg-slate-50 disabled:opacity-60">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z" />
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
+              <path fill="#FBBC05" d="M5.84 14.11a6.61 6.61 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9l3.66-2.84Z" />
+              <path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.54 10.54 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84A6.57 6.57 0 0 1 12 5.36Z" />
+            </svg>
+            {busy ? 'Checking access…' : 'Sign in with Google'}
+          </button>
+          {error && <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+          {demoEnabled && <div className="mt-8 border-t border-slate-200 pt-6">
+            <button disabled={busy} onClick={() => loginAsRole('Fleet Manager')} className="flex items-center gap-2 text-sm font-bold text-teal-700 hover:underline">Explore local demo <ArrowRight className="size-4" /></button>
+            <p className="mt-2 text-xs leading-5 text-slate-500">Sample records stay in this browser. Email and WhatsApp are off.</p>
+          </div>}
+          </>}
         </div>
-
-        {/* Google Auth Option */}
-        <button 
-          onClick={login}
-          className="w-full flex items-center justify-center space-x-3 bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-slate-200 py-3 px-4 rounded-2xl transition shadow-sm font-semibold text-xs"
-        >
-          <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-4 h-4" alt="Google logo" />
-          <span>Sign in with Google (Firebase)</span>
-        </button>
-
-        <p className="mt-6 text-[11px] text-slate-500">
-          TransitOps • MERN Smart Transport Operations Engine
-        </p>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

@@ -1,0 +1,21 @@
+{
+  "name": "transitops",
+  "private": true,
+  "scripts": {
+    "test:browser": "node scripts/browser-check.mjs",
+    "setup": "npm ci --include=dev && npm ci --prefix backend && npm ci --prefix frontend --include=dev",
+    "build:script": "node apps-script/build.mjs",
+    "build": "npm run build:script && npm run build --prefix frontend",
+    "build:review": "npm run build --prefix frontend -- --mode review --outDir review-build && node scripts/check-demo.mjs",
+    "release:check": "npm run build:review && node scripts/rehearse-demo.mjs",
+    "publish:demo": "node scripts/publish-demo.mjs",
+    "phase1:check": "node scripts/phase-one-check.mjs",
+    "start": "npm start --prefix backend",
+    "test": "npm run build:script && npm test --prefix backend && node --test tests/fleet.test.mjs tests/operations.test.mjs tests/sheets.test.mjs tests/session.test.mjs frontend/test/screens.test.mjs",
+    "review": "npm run dev --prefix frontend -- --host localhost --strictPort --mode review --port 3001",
+    "check": "npm run phase1:check"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

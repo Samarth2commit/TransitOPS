@@ -1,3 +1,4 @@
+import { fleetDate } from '../domain/fleet';
 import React, { useState } from 'react';
 import { 
   Users, 
@@ -7,15 +8,13 @@ import {
   AlertTriangle, 
   Clock, 
   Phone, 
-  CreditCard, 
-  X, 
-  CheckCircle2,
-  Ban,
-  UserCheck
+  X
 } from 'lucide-react';
-import { useFleet } from '../context/FleetContext';
+import TeamAccess from '../components/TeamAccess';
+import { useFleet, useAuth } from '../context/contexts';
 
 export default function Drivers() {
+  const { role } = useAuth();
   const { drivers, addDriver, toggleDriverSuspension } = useFleet();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -29,6 +28,8 @@ export default function Drivers() {
     category: 'Heavy Commercial',
     expiryDate: '',
     phone: '',
+    email: '',
+    whatsapp: false,
     score: '95'
   });
 
@@ -40,14 +41,14 @@ export default function Drivers() {
     return matchesSearch && matchesStatus;
   });
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.license || !formData.expiryDate) {
       alert('Please fill out all required fields (Name, License, Expiry Date)!');
       return;
     }
 
-    const success = addDriver(formData);
+    const success = await addDriver(formData);
     if (success) {
       setShowAddModal(false);
       setFormData({
@@ -56,6 +57,8 @@ export default function Drivers() {
         category: 'Heavy Commercial',
         expiryDate: '',
         phone: '',
+        email: '',
+        whatsapp: false,
         score: '95'
       });
     }
@@ -63,7 +66,7 @@ export default function Drivers() {
 
   const getExpiryInfo = (dateStr) => {
     if (!dateStr) return { daysLeft: 999, label: 'Valid', status: 'valid' };
-    const diffTime = new Date(dateStr) - new Date();
+    const diffTime = Date.parse(dateStr) - Date.parse(fleetDate(new Date().toISOString()));
     const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
     if (daysLeft < 0) {
@@ -87,7 +90,7 @@ export default function Drivers() {
           <p className="text-sm text-slate-500 mt-1">Track driver safety scoring, license validity milestones, and dispatch duty status.</p>
         </div>
 
-        <button
+        <button hidden={role!=='Fleet Manager'}
           onClick={() => setShowAddModal(true)}
           className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold flex items-center justify-center space-x-2 shadow-sm transition transform active:scale-95"
         >
@@ -96,6 +99,7 @@ export default function Drivers() {
         </button>
       </div>
 
+      {role === 'Fleet Manager' && <TeamAccess/>}
       {/* Search & Filter */}
       <div className="bg-white p-4 rounded-2xl shadow-xs border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative flex-1">
@@ -110,7 +114,7 @@ export default function Drivers() {
         </div>
 
         <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 md:pb-0">
-          {['All', 'Available', 'On Trip', 'Suspended'].map((st) => (
+          {['All', 'Available', 'Assigned', 'Reserved', 'On Trip', 'Suspended'].map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
@@ -220,7 +224,7 @@ export default function Drivers() {
                       </td>
 
                       <td className="px-6 py-4 text-right">
-                        {d.status !== 'On Trip' && (
+                        {['Available','Suspended'].includes(d.status) && (
                           <button
                             onClick={() => toggleDriverSuspension(d.id)}
                             className={`px-3 py-1 text-xs font-bold rounded-lg transition ${
@@ -245,7 +249,7 @@ export default function Drivers() {
       {/* Register Driver Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center space-x-2">
                 <div className="p-2 bg-indigo-100 text-indigo-600 rounded-xl"><Users className="w-5 h-5" /></div>
@@ -319,6 +323,11 @@ export default function Drivers() {
                 </div>
               </div>
 
+              <label className="block text-sm font-semibold">Dispatch email (optional)
+                <input type="email" className="mt-1 w-full rounded-xl border border-slate-200 p-2 font-normal" placeholder="driver@example.com" value={formData.email} onChange={event => setFormData({ ...formData, email: event.target.value })} />
+              </label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={formData.whatsapp} onChange={event => setFormData({ ...formData, whatsapp: event.target.checked })} />Driver agreed to receive WhatsApp dispatches</label>
+              <p className="text-xs text-slate-500">When enabled, these channels receive assignment, departure and completion updates. Local demos never send messages.</p>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">Initial Safety Score (0-100)</label>
                 <input

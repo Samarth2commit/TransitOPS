@@ -1,0 +1,52 @@
+import {useEffect,useState} from 'react';
+import {publicTrip} from '../domain/operations';
+import {readDemo} from '../domain/demo';
+import {useFleet} from '../context/contexts';
+import {Entry,Panel,Field} from '../components/WorkKit';
+export function Share({trip:t}) {
+  const {demo,run,showToast,signals=[]}=useFleet();const url=location.origin+'/tracking#'+t.share?.key;
+  const [clock,tick]=useState(()=>Date.now());
+  useEffect(()=>{const timer=setInterval(()=>tick(Date.now()),15000);return ()=>clearInterval(timer);},[]);
+  const active=t.share && Date.parse(t.share.expires)>clock;
+  return <div className="work-grid">
+    <Panel title="Customer portal" sub={demo?'Demo links resolve only in this browser profile. Anyone with the live link can view its shipment.':'Send the expiring link only to the intended recipient.'}>
+      {active&&<><p>Expires {new Date(t.share.expires).toLocaleString()}</p><div className="flex flex-wrap gap-2"><a className="primary" href={url} target="_blank" rel="noreferrer">Preview shipment</a>
+        <button className="secondary" onClick={async()=>{try{await navigator.clipboard.writeText(url);showToast('Tracking link copied.');}catch{showToast('Use the preview address instead.','error');}}}>Copy link</button>
+        <button className="danger" onClick={()=>run('revokeLink',{id:t.id})}>Revoke link</button></div></>}
+      <Entry action="share" trip={t} button={active?'Replace link':'Create link'}><Field name="hours" label="Valid for hours" value={24} type="number" min="1" max="168"/></Entry>
+      <p>Shared fields include route, milestones, expected arrival and delay status. Driver, receipt and billing details stay private.</p>
+    </Panel>
+    <Panel title="Destination geofence" sub="Enter the destination centre and expected arrival in local time. Each location update checks entry, exit, delays and long stops.">
+      {t.zone&&<strong>Radius {t.zone.radius} km · ETA {new Date(t.eta).toLocaleString()}</strong>}
+      {!t.deliveredAt&&<Entry action="setZone" trip={t} button="Save zone" build={d=>({...d,eta:new Date(d.eta).toISOString()})}>
+        <Field type="number" name="lat" label="Latitude" value={t.zone?.lat}/><Field type="number" name="lon" label="Longitude" value={t.zone?.lon}/>
+        <Field type="number" name="radius" label="Radius (km)" value={t.zone?.radius||1}/><Field name="eta" label="Expected arrival" type="datetime-local"/>
+      </Entry>}
+      {demo&&t.status==='In Transit'&&t.zone&&<div className="flex flex-wrap gap-2">{[0,.02].map(delta=><button key={delta} className="secondary" onClick={()=>run('signal',{id:t.id,lat:t.zone.lat+delta+t.zone.radius*delta,lon:t.zone.lon,simulated:true})}>{delta?'Simulate exit':'Simulate entry'}</button>)}</div>}
+      {signals.filter(r=>r.tripId===t.id).slice(0,5).map(x=><div className="work-row" key={x.id}><span>{x.simulated?'Sample':'Device'} · {x.event} · {x.km} km</span><strong>{x.warning}</strong><small>{new Date(x.time).toLocaleString()}</small></div>)}
+    </Panel></div>;
+}
+export default function Tracking(){
+  const [shipment,set]=useState(undefined);
+  useEffect(()=>{
+    let live=true;
+    async function refresh(){
+      const key=location.hash.slice(1);let result=null;
+      try{
+        if(key.length===36){
+          if(import.meta.env.MODE==='review')result=publicTrip(readDemo().fleet.trips.find(t=>t.share?.key===key),new Date().toISOString());
+          else {const r=await fetch('/api/fleet/tracking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key})});if(r.ok)result=(await r.json()).shipment;}
+        }
+      }catch{result=null;}
+      if(live)set(result);
+    }
+    refresh();const interval=setInterval(refresh,15000);window.addEventListener('hashchange',refresh);window.addEventListener('storage',refresh);
+    return ()=>{live=false;clearInterval(interval);window.removeEventListener('hashchange',refresh);window.removeEventListener('storage',refresh);};
+  },[]);
+  const s=shipment;
+  return <main className="min-h-dvh bg-slate-100 px-4 py-12"><section className="mx-auto max-w-xl overflow-hidden rounded-3xl bg-white shadow-xl"><div className="bg-slate-900 p-7 text-white"><p className="text-xs font-bold tracking-widest text-teal-300">TRANSITOPS · SHIPMENT STATUS</p><h1 className="mt-4 text-2xl font-bold">{s?s.number:s===undefined?'Checking shipment…':'Link unavailable or expired'}</h1></div>
+    {s&&<div className="space-y-5 p-7"><h2 className="text-xl font-bold">{s.source} → {s.destination}</h2><span className="badge">{s.status}</span><progress className="w-full accent-teal-700" max="100" value={s.progress}/><p>{s.progress}% · Simulated progress · GPS off</p>{s.eta&&!s.arrival&&<p>Expected {new Date(s.eta).toLocaleString()} · {s.delay}</p>}
+      {s.history.map(h=><div className="work-row" key={h.status}><strong>{h.status}</strong><time>{new Date(h.time).toLocaleString()}</time></div>)}
+      {s.arrival&&<button className="primary no-print" onClick={()=>window.print()}>Print delivery confirmation</button>}<p>Link expires {new Date(s.expires).toLocaleString()}</p></div>}
+  </section></main>;
+}

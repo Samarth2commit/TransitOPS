@@ -1,14 +1,19 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
-import { AuthProvider } from './context/AuthContext'
+const Root = import.meta.env.DEV && window.location.pathname === '/review'
+  ? lazy(() => import('./review/PhaseOne'))
+  : App
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <AuthProvider>
-      <App />
-    </AuthProvider>
+    <Suspense fallback={<p className="p-8">Opening TransitOPS…</p>}><Root /></Suspense>
   </StrictMode>,
 )
+
+
+if (import.meta.env.PROD && import.meta.env.MODE==='review' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/offline.js').catch(()=>console.warn('Offline cache unavailable.'));
+}

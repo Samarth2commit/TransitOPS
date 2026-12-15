@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "preview": "vite preview"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.4",
+    "@tesseract.js-data/eng": "1.0.0",
     "autoprefixer": "^10.5.4",
     "firebase": "^12.18.0",
     "jsqr": "^1.4.0",
@@ -20,7 +21,8 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.3",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "tesseract.js": "6.0.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

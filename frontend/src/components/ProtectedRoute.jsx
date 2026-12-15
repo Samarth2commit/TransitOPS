@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/contexts';
+import { FleetProvider } from '../context/FleetContext';
 
 export default function ProtectedRoute({ children, allowedRoles }) {
   const { currentUser, role } = useAuth();
@@ -12,5 +13,5 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     return <Navigate to="/" replace />; // Or a custom 'Unauthorized' page
   }
 
-  return children;
+  return <FleetProvider key={currentUser.uid}>{children}</FleetProvider>;
 }

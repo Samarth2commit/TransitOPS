@@ -1,25 +1,16 @@
-import React, { useState } from 'react';
-import { 
-  BarChart3, 
-  Download, 
-  TrendingUp, 
-  DollarSign, 
-  Fuel, 
-  Truck, 
-  FileSpreadsheet, 
-  Layers,
-  ArrowUpRight,
-  ShieldCheck
-} from 'lucide-react';
-import { useFleet } from '../context/FleetContext';
+import {account} from '../domain/operations';
+import { BarChart3, FileSpreadsheet } from 'lucide-react';
+import { useFleet } from '../context/contexts';
 
 export default function Analytics() {
-  const { vehicles, trips, fuelLogs, expenses, exportToCSV } = useFleet();
+  const fleet=useFleet();
+  const { vehicles, trips, fuelLogs, expenses, exportToCSV } = fleet;
+  const sumFreight=(n,t)=>n+account(fleet,t).total;
 
-  const totalRevenue = trips.length * 28000;
-  const totalFuelCost = fuelLogs.reduce((acc, f) => acc + (Number(f.cost) || 0), 0);
-  const totalExpenseCost = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
-  const totalOperatingCost = totalFuelCost + totalExpenseCost;
+  const totalRevenue = trips.filter(trip => trip.status === 'Completed').reduce(sumFreight,0);
+  const totalOperatingCost = expenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
+  const distance = fuelLogs.reduce((sum, log) => sum + Number(log.distance), 0);
+  const fuel = fuelLogs.reduce((sum, log) => sum + Number(log.liters), 0);
   const netProfit = totalRevenue - totalOperatingCost;
 
   return (
@@ -30,7 +21,7 @@ export default function Analytics() {
           <h1 className="text-2xl font-black text-slate-900 flex items-center tracking-tight">
             <BarChart3 className="w-7 h-7 mr-3 text-blue-600" /> Operational Analytics & Fleet ROI
           </h1>
-          <p className="text-sm text-slate-500 mt-1">Aggregated cost structures, asset ROI performance, and CSV operational reports.</p>
+          <p className="text-sm text-slate-500 mt-1">{trips.filter(t=>t.status==='Completed').length} completed trips · Freight includes approved waiting charges. {fleet.demo?'Sample rates default to ₹28,000.':'Missing rates contribute ₹0.'} Costs use recorded expenses.</p>
         </div>
 
         {/* Quick CSV Export Menu */}
@@ -55,35 +46,35 @@ export default function Analytics() {
       {/* Top Financial & Efficiency Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-5">
         <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Gross Fleet Revenue</span>
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Estimated revenue</span>
           <div className="flex items-baseline space-x-1 mt-2">
-            <span className="text-2xl font-black text-slate-900">₹{totalRevenue.toLocaleString()}</span>
+            <span className="text-2xl font-black text-slate-900">₹{totalRevenue.toLocaleString('en-IN')}</span>
           </div>
-          <p className="text-xs text-emerald-600 font-semibold mt-1">Based on dispatched loads</p>
+          <p className="text-xs text-slate-500 mt-1">Completed loads · agreed or sample rates</p>
         </div>
 
         <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Operating Costs</span>
           <div className="flex items-baseline space-x-1 mt-2">
-            <span className="text-2xl font-black text-slate-900">₹{totalOperatingCost.toLocaleString()}</span>
+            <span className="text-2xl font-black text-slate-900">₹{totalOperatingCost.toLocaleString('en-IN')}</span>
           </div>
           <p className="text-xs text-slate-500 mt-1">Fuel + Maintenance + Tolls</p>
         </div>
 
         <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Net Operating Profit</span>
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Estimated profit</span>
           <div className="flex items-baseline space-x-1 mt-2">
-            <span className="text-2xl font-black text-emerald-600">₹{netProfit.toLocaleString()}</span>
+            <span className="text-2xl font-black text-emerald-600">₹{netProfit.toLocaleString('en-IN')}</span>
           </div>
-          <p className="text-xs text-emerald-700 font-semibold mt-1">Healthy operating margin</p>
+          <p className="text-xs text-slate-500 mt-1">Estimated revenue less recorded expenses</p>
         </div>
 
         <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Fleet Avg Burn Rate</span>
           <div className="flex items-baseline space-x-1 mt-2">
-            <span className="text-2xl font-black text-cyan-600">8.2 L/100km</span>
+            <span className="text-2xl font-black text-cyan-600">{distance ? (100 * fuel / distance).toFixed(1) + ' L/100 km' : '—'}</span>
           </div>
-          <p className="text-xs text-slate-500 mt-1">3.8 km/L efficiency average</p>
+          <p className="text-xs text-slate-500 mt-1">Based on recorded fuel logs</p>
         </div>
       </div>
 
@@ -117,10 +108,10 @@ export default function Analytics() {
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {vehicles.map((v) => {
-                const estRev = Math.round(v.odometer * 45);
-                const opCost = Math.round(v.odometer * 18);
+                const estRev = trips.filter(trip => trip.vehicleId === v.id && trip.status === 'Completed').reduce(sumFreight,0);
+                const opCost = expenses.filter(expense => expense.vehicleId === v.id).reduce((sum, expense) => sum + Number(expense.amount), 0);
                 const netReturn = estRev - opCost;
-                const roiPct = Math.round((netReturn / v.cost) * 100);
+                const roiPct = v.cost ? Math.round((netReturn / v.cost) * 100) + '% of Capex' : 'Cost unavailable';
 
                 return (
                   <tr key={v.id} className="hover:bg-slate-50/60 transition">
@@ -129,20 +120,20 @@ export default function Analytics() {
                       <div className="text-xs text-slate-400 font-mono">{v.reg} • {v.type}</div>
                     </td>
                     <td className="px-6 py-4 font-medium text-slate-700">
-                      ₹{v.cost.toLocaleString()}
+                      ₹{v.cost.toLocaleString('en-IN')}
                     </td>
                     <td className="px-6 py-4 font-mono text-xs text-slate-600">
-                      {v.odometer.toLocaleString()} km
+                      {v.odometer.toLocaleString('en-IN')} km
                     </td>
                     <td className="px-6 py-4 font-semibold text-slate-800">
-                      ₹{estRev.toLocaleString()}
+                      ₹{estRev.toLocaleString('en-IN')}
                     </td>
                     <td className="px-6 py-4 text-slate-600 font-medium">
-                      ₹{opCost.toLocaleString()}
+                      ₹{opCost.toLocaleString('en-IN')}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-bold text-emerald-600">+₹{netReturn.toLocaleString()}</div>
-                      <div className="text-[11px] text-slate-400">{roiPct}% of Capex</div>
+                      <div className="font-bold text-slate-800">₹{netReturn.toLocaleString('en-IN')}</div>
+                      <div className="text-[11px] text-slate-500">{roiPct}</div>
                     </td>
                     <td className="px-6 py-4 text-right">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${

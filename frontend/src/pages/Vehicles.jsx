@@ -3,21 +3,13 @@ import {
   Truck, 
   Plus, 
   Search, 
-  Filter, 
-  CheckCircle, 
-  Clock, 
-  Wrench, 
-  AlertOctagon, 
-  MoreVertical, 
-  X,
-  Gauge,
-  Droplet,
-  DollarSign
+  X
 } from 'lucide-react';
-import { useFleet } from '../context/FleetContext';
+import { useAuth, useFleet } from '../context/contexts';
 
 export default function Vehicles() {
-  const { vehicles, addVehicle, updateVehicleStatus, deleteVehicle, maintenanceLogs } = useFleet();
+  const { role } = useAuth();
+  const { vehicles, addVehicle, deleteVehicle } = useFleet();
   
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -26,7 +18,7 @@ export default function Vehicles() {
 
   // Form State
   const [formData, setFormData] = useState({
-    reg: '',
+    reg: '', parking: '',
     name: '',
     model: '',
     type: 'Heavy Truck',
@@ -45,18 +37,18 @@ export default function Vehicles() {
     return matchesSearch && matchesStatus;
   });
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
     if (!formData.reg || !formData.capacity) {
       alert('Please fill out Registration Number and Payload Capacity!');
       return;
     }
 
-    const success = addVehicle(formData);
+    const success = await addVehicle(formData);
     if (success) {
       setShowAddModal(false);
       setFormData({
-        reg: '',
+        reg: '', parking: '',
         name: '',
         model: '',
         type: 'Heavy Truck',
@@ -73,6 +65,8 @@ export default function Vehicles() {
     switch (status) {
       case 'Available':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      case 'Assigned':
+      case 'Reserved':
       case 'On Trip':
         return 'bg-purple-50 text-purple-700 border-purple-200';
       case 'In Shop':
@@ -96,7 +90,7 @@ export default function Vehicles() {
         </div>
 
         <button
-          onClick={() => setShowAddModal(true)}
+          hidden={role!=='Fleet Manager'} onClick={() => setShowAddModal(true)}
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold flex items-center justify-center space-x-2 shadow-sm transition transform active:scale-95"
         >
           <Plus className="w-4 h-4" />
@@ -110,7 +104,7 @@ export default function Vehicles() {
           <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by registration (e.g. TX-12), model, or type..."
+            placeholder="Search by registration, model or type"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
@@ -118,7 +112,7 @@ export default function Vehicles() {
         </div>
 
         <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 md:pb-0">
-          {['All', 'Available', 'On Trip', 'In Shop', 'Retired'].map((st) => (
+          {['All', 'Available', 'Assigned', 'Reserved', 'On Trip', 'In Shop', 'Retired'].map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
@@ -168,11 +162,11 @@ export default function Vehicles() {
                       <div className="text-xs text-slate-400">{v.model} ({v.year || 2024})</div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="font-bold text-slate-800">{v.capacity.toLocaleString()}</span>
+                      <span className="font-bold text-slate-800">{v.capacity.toLocaleString('en-IN')}</span>
                       <span className="text-xs text-slate-400 ml-1">kg</span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="font-medium text-slate-700">{v.odometer.toLocaleString()}</span>
+                      <span className="font-medium text-slate-700">{v.odometer.toLocaleString('en-IN')}</span>
                       <span className="text-xs text-slate-400 ml-1">km</span>
                     </td>
                     <td className="px-6 py-4">
@@ -194,9 +188,9 @@ export default function Vehicles() {
                         >
                           View Details
                         </button>
-                        {v.status === 'Available' && (
+                        {role === 'Fleet Manager' && v.status === 'Available' && (
                           <button
-                            onClick={() => deleteVehicle(v.id)}
+                            onClick={() => {if (confirm('Remove ' + v.reg + ' from the fleet?')) deleteVehicle(v.id);}}
                             className="px-2.5 py-1 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition"
                             title="Delete Vehicle"
                           >
@@ -337,6 +331,7 @@ export default function Vehicles() {
                 </div>
               </div>
 
+            <label className="label">Parking location<input className="field" value={formData.parking || ''} onChange={e=>setFormData({...formData,parking:e.target.value})} placeholder="Chakan · Bay 3"/></label>
               <div className="pt-4 flex items-center justify-end space-x-3 border-t border-slate-100">
                 <button
                   type="button"

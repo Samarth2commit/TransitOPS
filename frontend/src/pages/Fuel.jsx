@@ -6,17 +6,13 @@ import {
   Plus, 
   Receipt, 
   DollarSign, 
-  CheckCircle2, 
   ShieldAlert, 
-  X,
-  PieChart,
-  ArrowUpRight,
-  Filter
+  X
 } from 'lucide-react';
-import { useFleet } from '../context/FleetContext';
+import { useFleet } from '../context/contexts';
 
 export default function FuelPage() {
-  const { 
+  const { run,
     vehicles, 
     fuelLogs, 
     expenses, 
@@ -48,26 +44,24 @@ export default function FuelPage() {
   const totalFuelCost = fuelLogs.reduce((acc, f) => acc + (Number(f.cost) || 0), 0);
   const totalExpensesCost = expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
 
-  const handleFuelSubmit = (e) => {
+  const handleFuelSubmit = async (e) => {
     e.preventDefault();
     if (!fuelForm.vehicleId || !fuelForm.liters) {
       alert('Please select vehicle and specify liters filled!');
       return;
     }
 
-    logFuelEntry(fuelForm);
-    setShowLogFuelModal(false);
+    if (await logFuelEntry(fuelForm)) setShowLogFuelModal(false);
   };
 
-  const handleExpenseSubmit = (e) => {
+  const handleExpenseSubmit = async (e) => {
     e.preventDefault();
     if (!expenseForm.amount) {
       alert('Please enter expense amount!');
       return;
     }
 
-    addExpense(expenseForm);
-    setShowLogExpenseModal(false);
+    if (await addExpense(expenseForm)) setShowLogExpenseModal(false);
   };
 
   return (
@@ -78,7 +72,7 @@ export default function FuelPage() {
           <h1 className="text-2xl font-black text-slate-900 flex items-center tracking-tight">
             <Fuel className="w-7 h-7 mr-3 text-cyan-600" /> Fuel Intelligence & Expense Operations
           </h1>
-          <p className="text-sm text-slate-500 mt-1">AI-driven fuel fraud/anomaly detection, consumption deviation baselines, and operating expense ledger.</p>
+          <p className="text-sm text-slate-500 mt-1">Compare recorded fuel with each vehicle’s expected consumption and review unusual entries.</p>
         </div>
 
         <div className="flex items-center space-x-3">
@@ -198,6 +192,7 @@ export default function FuelPage() {
                     </td>
                     <td className="px-6 py-4 max-w-sm">
                       <p className="text-xs text-slate-600 line-clamp-2">{f.reason}</p>
+                      {f.severity!=='Normal' && (f.reviewedAt ? <span className="badge">Reviewed</span> : <button onClick={()=>run('reviewFuel',{id:f.id})} className="mt-1 text-xs font-bold text-teal-700">Mark reviewed</button>)}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <span className={`px-3 py-1 rounded-full text-xs font-bold border inline-flex items-center space-x-1.5 ${

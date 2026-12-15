@@ -12,3 +12,60 @@ body {
   color: #1e293b;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
+
+button:enabled, select { cursor: pointer; }
+button:disabled { cursor: wait; }
+:focus-visible { outline: 3px solid #0d9488; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+
+@layer components {
+  .panel { @apply rounded-2xl border border-slate-200 bg-white shadow-xs; }
+  .title { @apply text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl; }
+  .eyebrow { @apply mb-1 text-[11px] font-bold uppercase tracking-widest text-teal-700; }
+  .badge { @apply inline-flex items-center rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800; }
+  .primary,.secondary,.danger { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-50; }
+  .primary { @apply bg-teal-700 text-white hover:bg-teal-800; }
+  .secondary { @apply border border-slate-200 bg-white text-slate-700 hover:bg-slate-100; }
+  .danger { @apply bg-rose-50 text-rose-800 hover:bg-rose-100; }
+  .field { @apply mt-1.5 block w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal text-slate-900; }
+  .label { @apply block min-w-0 text-xs font-semibold text-slate-600; }
+}
+main { overflow-wrap: anywhere; }
+@media print { aside, header, .no-print { display:none !important; } }
+
+
+main table { overflow-wrap:normal; }
+main table th, main table td { padding-inline: 0.9rem; }
+main table button, main table .rounded-full, main table td > span { white-space:nowrap; }
+main table td { font-variant-numeric: tabular-nums; }
+main table .text-slate-400 { color: #526579; }
+main table th { letter-spacing: .04em; }
+
+@layer components {
+  .work-nav { @apply flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-2; }
+  .work-nav button { @apply flex grow items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold text-slate-700 hover:bg-slate-100 aria-pressed:bg-slate-900 aria-pressed:text-white; }
+  .work-grid { @apply grid items-start gap-4 xl:grid-cols-2; }
+  .work-metrics { @apply grid grid-cols-2 gap-3 xl:grid-cols-4; }
+  .work-stat { @apply min-w-0 space-y-2 rounded-2xl border border-slate-200 bg-white p-4; }
+  .work-stat > strong { @apply block text-xl font-bold text-slate-950 tabular-nums; }
+  .work-panel { @apply min-w-0 space-y-4 p-4 md:p-5; }
+  .work-panel h2 { @apply text-base font-bold text-slate-950; }
+  .work-panel h3,.print-record h3 { @apply text-sm font-bold text-teal-800; }
+  .work-panel p,.work-stat p,.work-stat small,.work-form p,.print-record p { @apply text-xs leading-5 text-slate-600; }
+  .work-panel a:not(.primary), .workspace details summary { @apply cursor-pointer text-sm font-semibold text-teal-800; }
+  .work-row { @apply flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 py-3 text-sm; }
+  .work-form { @apply grid min-w-0 items-end gap-3 py-2;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); }
+  .work-form .field { @apply min-w-0 max-w-full; }
+  .print-record { @apply space-y-2 rounded-xl border border-slate-200 bg-white p-4; }
+  .driver-tools details { @apply border-t border-slate-200 py-3; }
+  .driver-tools summary { @apply cursor-pointer text-sm font-bold text-teal-800; }
+}
+@media print {
+  body:has(.printing) * { visibility:hidden; }
+  body:has(.printing) .printing,body:has(.printing) .printing * { visibility:visible; }
+  body:has(.printing) .printing { position:absolute; inset:0 auto auto 0; width:100%; }
+  body:has(.printing) main, body:has(.printing) article {overflow:visible;}
+}
