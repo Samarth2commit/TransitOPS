@@ -9,7 +9,7 @@ const icons = { 'In-app': Bell, Email: Mail, WhatsApp: MessageCircle };
 
 export default function Alerts() {
   const notices=reminders(useFleet(),fleetDate(new Date().toISOString()));
-  const { notifications, channels, busy, run, refreshDelivery } = useFleet();
+  const { notifications, channels, busy, run, refreshDelivery, refresh, demo } = useFleet();
   const [filter, setFilter] = useState('All');
   const visible = notifications.filter(item => filter === 'All' || item.channel === filter);
   return (
@@ -21,6 +21,7 @@ export default function Alerts() {
         <p className="mt-2 text-sm text-slate-600">Email {channels.email ? 'enabled' : 'off'} · WhatsApp {channels.whatsapp ? 'enabled' : 'off'}. Submitted email means the mail service accepted the request.</p>
       </div>
       <div className="flex flex-wrap gap-2">
+        {!demo && <button type="button" className="secondary" disabled={busy} onClick={refresh}><RefreshCw className="size-4"/>Refresh status</button>}
         {notifications.some(n=>n.channel==='In-app' && !n.readAt) && <button className="primary" disabled={busy} onClick={()=>run('markRead',{})}>Mark all read</button>}
         {['All', ...Object.keys(icons)].map(channel => <button key={channel} onClick={() => setFilter(channel)} aria-pressed={filter === channel} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50/40 aria-pressed:border-[#0b192c] aria-pressed:bg-[#0b192c] aria-pressed:text-white">{channel}</button>)}
       </div>

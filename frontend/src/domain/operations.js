@@ -43,6 +43,7 @@ export function publicTrip(t,now) {
   if(!t?.share || Date.parse(t.share.expires)<=Date.parse(now)) return null;
   return {number:t.tripNumber,source:t.source,destination:t.destination,status:t.status,expires:t.share.expires,
     history:t.history.map(h=>({status:h.status,time:h.time})),eta:t.eta||'',arrival:t.deliveredAt||'',delay:t.lastSignal?.warning||'',
+    ...(t.lastSignal&&!t.lastSignal.simulated?{lastGps:{lat:t.lastSignal.lat,lon:t.lastSignal.lon,time:t.lastSignal.time}}:{}),
     progress:t.deliveredAt?100:t.dispatchedAt?Math.max(0,Math.min(98,Math.floor((Date.parse(now)-Date.parse(t.dispatchedAt))/3600000*4600/t.distance))):0};
 }
 export function tripSignal(t,point,now) {

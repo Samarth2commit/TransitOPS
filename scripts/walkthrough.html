@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TransitOPS · Trip 104</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#14293e;font:16px/1.55 system-ui,sans-serif}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{background:#10243b;color:white;padding:18px 4vw;font-size:14px}header b{font-size:22px;letter-spacing:-1px}header span{color:#9ce9df}main{display:grid;grid-template-columns:minmax(250px,23%) 1fr;align-items:center;gap:3vw;max-width:1650px;margin:auto;padding:3vh 3vw}h1{font-size:clamp(24px,2.6vw,45px);line-height:1.12;letter-spacing:-.04em;margin:.5em 0}p{color:#41566a}small{color:#046d65;font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:750}img{display:block;max-height:80vh;max-width:100%;margin:auto;border-radius:12px;box-shadow:0 8px 30px #1d3c541c}figure{margin:0;min-width:0}button{border:1px solid #bed1da;background:white;color:#10243b;padding:12px 18px;border-radius:10px;font:600 14px system-ui;cursor:pointer}button:last-child{background:#08766d;color:white;border-color:#08766d}button:disabled{opacity:.45}button:focus-visible{outline:3px solid #18857e;outline-offset:3px}progress{width:100%;accent-color:#08766d;height:8px;margin:1em 0}nav{margin-bottom:1em}aside{font-size:13px;color:#526579}a{display:block}a:focus-visible{outline:3px solid #08766d}dialog{max-width:96vw;max-height:95vh;padding:8px;border:none;border-radius:10px}dialog img{max-width:none;max-height:none}dialog button{position:sticky;left:0;top:0}dialog::backdrop{background:#10243bdb}@media(max-width:760px){main{grid-template-columns:1fr;padding:20px}img{max-height:70vh}header{padding:12px 20px}aside{display:none}p{margin-bottom:0}nav{margin:0}}
+</style></head><body>
+<header><b>TransitOPS</b><span>Trip 104 · Pune → Mumbai</span>Offline tour · Sample data</header>
+<main><section aria-live="polite"><small id="count"></small><h1></h1><p></p><progress aria-label="Tour progress" max="10"></progress><nav><button id="prev">← Back</button><button id="next">Next →</button></nav><aside>Use the arrow keys to move between screens. Select a screenshot to enlarge it.</aside></section>
+<figure><a href="#detail" aria-label="Enlarge screenshot"><img alt=""></a></figure></main>
+<dialog id="detail"><button>Close</button><img alt=""></dialog>
+<script>
+const frames=/*frames*/;
+let i=0;
+const find=s=>document.querySelector(s);
+function show(index){
+  i=Math.max(0,index%frames.length);
+  const frame=frames[i];
+  find('h1').textContent=frame.title;
+  find('p').textContent=frame.body;
+  find('#count').textContent='Step '+(i+1)+' of '+frames.length;
+  find('progress').value=i+1;
+  find('#prev').disabled=i===0;
+  find('#next').textContent=i===frames.length-1?'Replay ↺':'Next →';
+  for(const img of document.images){img.src=frame.image;img.alt=frame.title+' in the TransitOPS sample fleet'}
+}
+find('#prev').onclick=()=>show(i-1);
+find('#next').onclick=()=>show(i+1);
+find('a').onclick=e=>{e.preventDefault();find('dialog').showModal()};
+find('dialog button').onclick=()=>find('dialog').close();
+document.onkeydown=e=>{if(find('dialog').open)return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)};
+show(0);
+</script></body></html>

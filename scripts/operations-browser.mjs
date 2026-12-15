@@ -38,13 +38,14 @@ function simulatedDevices(available) {
   }
 }
 
-export async function checkOperations(browser, base, width, { built }) {
+export async function checkOperations(browser, base, width, { built, cloudflare = false }) {
   const desktop = width === 1366;
   const context = await browser.newContext({ viewport: { width, height: desktop ? 900 : 844 }, timezoneId: 'Asia/Kolkata' });
-  context.setDefaultTimeout(7500);
+  context.setDefaultTimeout(cloudflare ? 25000 : 7500);
   const errors = [];
   context.on('request', request => {
     const url = new URL(request.url());
+    if (cloudflare && request.method()==='GET' && url.href===base+'/api/health') return;
     if (/^https?:$/.test(url.protocol) && (url.origin !== base || url.pathname.startsWith('/api/'))) errors.push('Unexpected request ' + url.pathname);
   });
   context.on('page', tab => {

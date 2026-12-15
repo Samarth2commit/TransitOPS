@@ -14,6 +14,6 @@ createRoot(document.getElementById('root')).render(
 )
 
 
-if (import.meta.env.PROD && import.meta.env.MODE==='review' && 'serviceWorker' in navigator) {
+if (import.meta.env.PROD && ['review','cloudflare'].includes(import.meta.env.MODE) && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('/offline.js').catch(()=>console.warn('Offline cache unavailable.'));
 }

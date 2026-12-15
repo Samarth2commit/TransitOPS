@@ -19,6 +19,7 @@ export default function TeamAccess() {
       <button disabled={busy} className="primary">Save role</button>
     </form>
     {members.map(m=><div key={m.id} className="mt-3 flex flex-wrap items-center gap-3 text-sm"><strong>{m.email}</strong>{m.role} {drivers.find(d=>d.id===m.driverId)?.name}
+      {m.role==='Driver' && !m.driverId && <span className="text-amber-800">Awaiting roster link. Add a driver, then choose Edit to link this account.</span>}
       <button className="secondary" onClick={()=>set(m)}>Edit</button><button className="danger" onClick={()=>run('setRole',{...m, role:'Remove'})}>Remove</button></div>)}
   </details>;
 }

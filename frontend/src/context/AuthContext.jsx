@@ -12,6 +12,16 @@ export default function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [googleReady, setGoogleReady] = useState(import.meta.env.MODE !== 'cloudflare');
+  useEffect(() => {
+    if (import.meta.env.MODE !== 'cloudflare' || currentUser || !navigator.onLine || location.pathname === '/tracking') return;
+    const controller = new AbortController();
+    fetch('/api/health', { signal: controller.signal })
+      .then(response => response.json())
+      .then(status => setGoogleReady(status.google === true))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [currentUser]);
 
   useEffect(() => {
     let version = 0;
@@ -75,7 +85,7 @@ export default function AuthProvider({ children }) {
 
   if (loading) return <p role="status" className="p-10 text-center">Checking your session…</p>;
   return (
-    <AuthContext.Provider value={{ currentUser, role: currentUser?.role, apiService, demoEnabled, demoRoles, loginAsRole, login, logout, busy, error }}>
+    <AuthContext.Provider value={{ currentUser, role: currentUser?.role, apiService, demoEnabled, demoRoles, loginAsRole, login, logout, busy, error, googleReady }}>
       {children}
     </AuthContext.Provider>
   );
