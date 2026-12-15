@@ -47,7 +47,7 @@ function checkDelivery(notification, properties) {
     const result = twilioMessage(properties, notification.sid);
     if (result.error) return false;
     const checkedAt = new Date().toISOString();
-    notification.history ||= [];
+    if (!notification.history) notification.history = [];
     if (notification.status !== result.status) notification.history.push({ status: notification.status, time: notification.checkedAt || notification.time });
     Object.assign(notification, result, { checkedAt });
     return true;

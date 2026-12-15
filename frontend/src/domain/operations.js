@@ -69,7 +69,7 @@ export function matches(fleet,trip) {
     .sort((a,b)=>(b.rate-b.cost)-(a.rate-a.cost));
 }
 export function extendFleet(fleet) {
-  for(const key of ['ledger','documents','inspections','proofs','loads','signals']) fleet[key] ||= [];
+  for(const key of ['ledger','documents','inspections','proofs','loads','signals']) if(!fleet[key]) fleet[key] = [];
   return fleet;
 }
 export function operate(fleet,action,d,id,now,today,issue,recordCost,recordFuel) {
