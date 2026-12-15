@@ -2,6 +2,9 @@ import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { installStackTables } from './services/stackTables'
+
+installStackTables()
 
 const Root = import.meta.env.DEV && window.location.pathname === '/review'
   ? lazy(() => import('./review/PhaseOne'))
