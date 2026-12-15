@@ -25,11 +25,19 @@ function sendDispatch(notification, driver, properties) {
       MailApp.sendEmail(driver.email, 'TransitOPS • ' + notification.event, notification.message);
       notification.status = 'submitted';
     } else {
-      const result = twilioMessage(properties, null, {
-        From: `whatsapp:${properties.TWILIO_WHATSAPP_FROM}`,
-        To: `whatsapp:${driver.phone}`,
-        Body: notification.message
-      });
+      const body = properties.TWILIO_CONTENT_SID
+        ? {
+            From: `whatsapp:${properties.TWILIO_WHATSAPP_FROM}`,
+            To: `whatsapp:${driver.phone}`,
+            ContentSid: properties.TWILIO_CONTENT_SID,
+            ContentVariables: JSON.stringify({ '1': notification.event || 'TransitOPS', '2': notification.message })
+          }
+        : {
+            From: `whatsapp:${properties.TWILIO_WHATSAPP_FROM}`,
+            To: `whatsapp:${driver.phone}`,
+            Body: notification.message
+          };
+      const result = twilioMessage(properties, null, body);
       if (result.error) {
         notification.status = 'failed';
         notification.errorCode = result.error;
