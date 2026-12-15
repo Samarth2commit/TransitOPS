@@ -18,20 +18,6 @@ app.get('/api/health', (req, res) => {
 });
 app.get('/api/session', verifyIdentity, session);
 app.use('/api/fleet', router);
-
-if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
-  app.use('/api/auth', require('./routes/authRoutes'));
-  app.use('/api/vehicles', require('./routes/vehicleRoutes'));
-  app.use('/api/drivers', require('./routes/driverRoutes'));
-  app.use('/api/trips', require('./routes/tripRoutes'));
-  app.use('/api/maintenance', require('./routes/maintenanceRoutes'));
-  app.use('/api/fuel', require('./routes/fuelRoutes'));
-  app.use('/api/expenses', require('./routes/expenseRoutes'));
-  app.use('/api/qr', require('./routes/qrRoutes'));
-  app.use('/api/notifications', require('./routes/notificationRoutes'));
-  app.use('/api/intelligence', require('./routes/intelligenceRoutes'));
-  app.use('/api/analytics', require('./routes/analyticsRoutes'));
-}
 app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown API route.' }));
 
 const dist = path.resolve(__dirname, '../../frontend/build');

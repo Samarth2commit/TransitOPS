@@ -1,10 +1,13 @@
 import { setDelivery } from './store.mjs';
 
 const text = value => new TextEncoder().encode(value);
+const val = v => (v || '').trim();
+const metaReady = env => Boolean(val(env.ENABLE_WHATSAPP)==='true' && env.WA_APP_SECRET && env.WA_VERIFY_TOKEN && env.WA_TOKEN && /^\d+$/.test(val(env.WA_PHONE_ID)) && /^v\d+\.\d+$/.test(val(env.WA_VERSION)));
+const twilioReady = env => Boolean(val(env.ENABLE_WHATSAPP)==='true' && val(env.TWILIO_ACCOUNT_SID) && val(env.TWILIO_AUTH_TOKEN) && /^\+[1-9]\d{7,14}$/.test(val(env.TWILIO_WHATSAPP_FROM)));
 export function channels(env) {
   return {
-    email:Boolean(env.GMAIL_CLIENT_ID && env.GMAIL_CLIENT_SECRET && env.GMAIL_REFRESH_TOKEN && env.ENABLE_EMAIL==='true'),
-    whatsapp:Boolean(env.ENABLE_WHATSAPP==='true' && env.WA_APP_SECRET && env.WA_VERIFY_TOKEN && env.WA_TOKEN && /^\d+$/.test(env.WA_PHONE_ID) && /^v\d+\.\d+$/.test(env.WA_VERSION))
+    email:Boolean(val(env.GMAIL_CLIENT_ID) && val(env.GMAIL_CLIENT_SECRET) && val(env.GMAIL_REFRESH_TOKEN) && val(env.ENABLE_EMAIL)==='true'),
+    whatsapp:metaReady(env)||twilioReady(env)
   };
 }
 
@@ -28,8 +31,26 @@ async function gmail(env,n,driver,send) {
   return {status:sent?.id?'submitted':'failed',provider:sent?.id};
 }
 
+async function twilioWhatsapp(env,n,driver,send) {
+  const sid=val(env.TWILIO_ACCOUNT_SID),token=val(env.TWILIO_AUTH_TOKEN),from=val(env.TWILIO_WHATSAPP_FROM),csid=val(env.TWILIO_CONTENT_SID);
+  const url='https://api.twilio.com/2010-04-01/Accounts/'+encodeURIComponent(sid)+'/Messages.json';
+  const auth=btoa(sid+':'+token);
+  const body=new URLSearchParams({
+    From:'whatsapp:'+from,
+    To:'whatsapp:'+driver.phone,
+    ...(csid
+      ? {ContentSid:csid,ContentVariables:JSON.stringify({'1':n.event||'TransitOPS','2':n.message})}
+      : {Body:n.message})
+  });
+  const result=await send(url,{method:'POST',headers:{Authorization:'Basic '+auth},body,redirect:'manual',signal:AbortSignal.timeout(9000)});
+  if (!result.ok) return {status:'failed'};
+  const sent=await result.json();
+  return {status:sent?.sid?'submitted':'failed',provider:sent?.sid};
+}
+
 async function whatsapp(env,n,driver,send) {
   if (!driver.whatsapp || !/^\+[1-9]\d{7,14}$/.test(driver.phone)) return {status:'no consent'};
+  if (!metaReady(env) && twilioReady(env)) return twilioWhatsapp(env,n,driver,send);
   const phone=driver.phone.slice(1);
   const window=await env.DB.prepare('SELECT * FROM conversations WHERE phone=?').bind(phone).first();
   if (window?.stopped) return {status:'opted out'};
