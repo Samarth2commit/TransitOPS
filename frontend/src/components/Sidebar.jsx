@@ -84,26 +84,26 @@ export default function Sidebar({ onNavigate }) {
   const navItems = allNavItems.filter(item => item.roles.includes(role));
 
   return (
-    <aside className="w-60 bg-[#10243b] text-slate-300 min-h-dvh flex flex-col justify-between shrink-0">
+    <aside className="w-64 bg-gradient-to-b from-[#0b192c] via-[#10243b] to-[#0d2236] text-slate-300 min-h-dvh flex flex-col justify-between shrink-0 border-r border-white/10 shadow-xl">
       <div>
         {/* Brand Header */}
-        <div className="p-6 border-b border-slate-800/80">
+        <div className="p-6 border-b border-white/10">
           <div className="flex items-center space-x-3">
-            <div className="text-teal-300">
-              <Route className="size-8" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400/25 to-teal-500/10 text-teal-300 ring-1 ring-teal-300/30 shadow-inner">
+              <Route className="size-6" />
             </div>
             <div>
               <h1 className="text-xl font-black text-white tracking-tight leading-none">
                 TransitOPS
               </h1>
-              <p className="text-[10px] text-slate-400 font-semibold tracking-wider uppercase mt-1">Smart Operations</p>
+              <p className="text-[10px] text-teal-300/80 font-bold tracking-widest uppercase mt-1">Smart Operations</p>
             </div>
           </div>
 
         </div>
 
         {/* Navigation List */}
-        <nav className="p-4 space-y-1.5">
+        <nav className="p-4 space-y-1">
           <div className="px-3 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
             Main Operations
           </div>
@@ -114,13 +114,13 @@ export default function Sidebar({ onNavigate }) {
                 key={item.path}
                 to={item.path}
                 onClick={onNavigate}
-                className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all duration-150 ${
+                className={`group flex items-center space-x-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 ${
                   isActive
-                    ? 'bg-teal-700 text-white font-semibold'
-                    : 'text-slate-300 hover:text-white hover:bg-white/10'
+                    ? 'bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold shadow-md shadow-teal-950/40 ring-1 ring-teal-400/30'
+                    : 'text-slate-300 hover:text-white hover:bg-white/10 hover:translate-x-0.5'
                 }`}
               >
-                <span className={isActive ? 'text-white' : 'text-slate-400'}>{item.icon}</span>
+                <span className={`transition-transform duration-200 group-hover:scale-105 ${isActive ? 'text-teal-200' : 'text-slate-400 group-hover:text-teal-300'}`}>{item.icon}</span>
                 <span>{item.name}</span>
               </NavLink>
             );
@@ -129,18 +129,21 @@ export default function Sidebar({ onNavigate }) {
       </div>
 
       {/* Footer Info & Logout */}
-      <div className="p-4 border-t border-slate-800/80">
-        <div className="bg-slate-800/40 rounded-xl p-3 mb-3 border border-slate-800 flex items-center justify-between text-xs">
+      <div className="p-4 border-t border-white/10">
+        <div className="bg-white/5 backdrop-blur-xs rounded-xl p-3 mb-3 border border-white/10 flex items-center justify-between text-xs">
           <div>
-            <p className="text-slate-200 font-semibold text-xs">{currentUser.displayName}</p>
-            <p className="text-slate-400 text-[11px] truncate max-w-[120px]">{role}</p>
+            <p className="text-white font-semibold text-xs">{currentUser.displayName}</p>
+            <p className="text-teal-200/80 text-[11px] truncate max-w-[140px]">{role}</p>
           </div>
-          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+          </span>
         </div>
 
         <button
           onClick={logout}
-          className="w-full flex items-center justify-center space-x-2 bg-slate-800/80 hover:bg-red-500/20 hover:text-red-400 text-slate-400 py-2.5 rounded-xl text-xs font-semibold transition duration-150 border border-slate-700/50"
+          className="w-full flex items-center justify-center space-x-2 bg-white/5 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 border border-white/10 hover:border-rose-400/30 active:scale-[0.98]"
         >
           <LogOut className="w-4 h-4" />
           <span>Exit Session</span>

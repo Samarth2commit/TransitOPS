@@ -44,9 +44,9 @@ export default function Tracking(){
     return ()=>{live=false;clearInterval(interval);window.removeEventListener('hashchange',refresh);window.removeEventListener('storage',refresh);};
   },[]);
   const s=shipment;
-  return <main className="min-h-dvh bg-slate-100 px-4 py-12"><section className="mx-auto max-w-xl overflow-hidden rounded-3xl bg-white shadow-xl"><div className="bg-slate-900 p-7 text-white"><p className="text-xs font-bold tracking-widest text-teal-300">TRANSITOPS · SHIPMENT STATUS</p><h1 className="mt-4 text-2xl font-bold">{s?s.number:s===undefined?'Checking shipment…':'Link unavailable or expired'}</h1></div>
-    {s&&<div className="space-y-5 p-7"><h2 className="text-xl font-bold">{s.source} → {s.destination}</h2><span className="badge">{s.status}</span><progress className="w-full accent-teal-700" max="100" value={s.progress}/><p>{s.progress}% · Simulated progress · GPS off</p>{s.eta&&!s.arrival&&<p>Expected {new Date(s.eta).toLocaleString()} · {s.delay}</p>}
-      {s.history.map(h=><div className="work-row" key={h.status}><strong>{h.status}</strong><time>{new Date(h.time).toLocaleString()}</time></div>)}
-      {s.arrival&&<button className="primary no-print" onClick={()=>window.print()}>Print delivery confirmation</button>}<p>Link expires {new Date(s.expires).toLocaleString()}</p></div>}
+  return <main className="min-h-dvh bg-slate-100 px-4 py-12"><section className="panel animate-card mx-auto max-w-xl overflow-hidden rounded-3xl shadow-xl"><div className="hero-banner p-7 text-white"><p className="glass-pill">TRANSITOPS · SHIPMENT STATUS</p><h1 className="mt-4 text-2xl font-extrabold tracking-tight">{s?s.number:s===undefined?'Checking shipment…':'Link unavailable or expired'}</h1></div>
+    {s&&<div className="space-y-5 p-7"><h2 className="text-xl font-bold text-slate-950">{s.source} → {s.destination}</h2><span className="badge">{s.status}</span><div className="space-y-1.5"><progress className="w-full accent-teal-700" max="100" value={s.progress}/><p className="text-xs font-semibold text-slate-600">{s.progress}% · Simulated progress · GPS off</p></div>{s.eta&&!s.arrival&&<p className="text-sm text-slate-700">Expected {new Date(s.eta).toLocaleString()} · {s.delay}</p>}
+      {s.history.map(h=><div className="work-row" key={h.status}><strong>{h.status}</strong><time className="text-xs text-slate-500">{new Date(h.time).toLocaleString()}</time></div>)}
+      {s.arrival&&<button className="primary no-print" onClick={()=>window.print()}>Print delivery confirmation</button>}<p className="text-xs text-slate-500">Link expires {new Date(s.expires).toLocaleString()}</p></div>}
   </section></main>;
 }

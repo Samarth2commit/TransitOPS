@@ -1,6 +1,7 @@
 import {account} from '../domain/operations';
 import { BarChart3, FileSpreadsheet } from 'lucide-react';
 import { useFleet } from '../context/contexts';
+import { TelemetryWaveVisual } from '../components/FleetVisuals';
 
 export default function Analytics() {
   const fleet=useFleet();
@@ -19,7 +20,7 @@ export default function Analytics() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 flex items-center tracking-tight">
-            <BarChart3 className="w-7 h-7 mr-3 text-blue-600" /> Operational Analytics & Fleet ROI
+            <span className="mr-3 rounded-xl bg-teal-50 p-2 text-teal-700 ring-1 ring-teal-200/70"><BarChart3 className="w-6 h-6" /></span> Operational Analytics & Fleet ROI
           </h1>
           <p className="text-sm text-slate-500 mt-1">{trips.filter(t=>t.status==='Completed').length} completed trips · Freight includes approved waiting charges. {fleet.demo?'Sample rates default to ₹28,000.':'Missing rates contribute ₹0.'} Costs use recorded expenses.</p>
         </div>
@@ -28,24 +29,26 @@ export default function Analytics() {
         <div className="flex items-center space-x-2">
           <button
             onClick={() => exportToCSV('trips')}
-            className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold shadow-xs transition flex items-center space-x-1.5"
+            className="secondary px-3.5 py-2 text-xs font-bold"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
             <span>Export Trips CSV</span>
           </button>
           <button
             onClick={() => exportToCSV('fuel')}
-            className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold shadow-xs transition flex items-center space-x-1.5"
+            className="secondary px-3.5 py-2 text-xs font-bold"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-cyan-600" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-teal-700" />
             <span>Export Fuel Logs CSV</span>
           </button>
         </div>
       </div>
 
+      <TelemetryWaveVisual title="Fleet Margin & Asset Return" subtitle={`Tracking ${vehicles.length} capital assets · ${distance.toLocaleString('en-IN')} km logged across fuel records`} />
+
       {/* Top Financial & Efficiency Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-5">
-        <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+        <div className="panel-interactive animate-card stagger-1 p-5">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Estimated revenue</span>
           <div className="flex items-baseline space-x-1 mt-2">
             <span className="text-2xl font-black text-slate-900">₹{totalRevenue.toLocaleString('en-IN')}</span>
@@ -53,7 +56,7 @@ export default function Analytics() {
           <p className="text-xs text-slate-500 mt-1">Completed loads · agreed or sample rates</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+        <div className="panel-interactive animate-card stagger-2 p-5">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Operating Costs</span>
           <div className="flex items-baseline space-x-1 mt-2">
             <span className="text-2xl font-black text-slate-900">₹{totalOperatingCost.toLocaleString('en-IN')}</span>
@@ -61,7 +64,7 @@ export default function Analytics() {
           <p className="text-xs text-slate-500 mt-1">Fuel + Maintenance + Tolls</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+        <div className="panel-interactive animate-card stagger-3 p-5">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Estimated profit</span>
           <div className="flex items-baseline space-x-1 mt-2">
             <span className="text-2xl font-black text-emerald-600">₹{netProfit.toLocaleString('en-IN')}</span>
@@ -69,17 +72,17 @@ export default function Analytics() {
           <p className="text-xs text-slate-500 mt-1">Estimated revenue less recorded expenses</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+        <div className="panel-interactive animate-card stagger-4 p-5">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Fleet Avg Burn Rate</span>
           <div className="flex items-baseline space-x-1 mt-2">
-            <span className="text-2xl font-black text-cyan-600">{distance ? (100 * fuel / distance).toFixed(1) + ' L/100 km' : '—'}</span>
+            <span className="text-2xl font-black text-teal-700">{distance ? (100 * fuel / distance).toFixed(1) + ' L/100 km' : '—'}</span>
           </div>
           <p className="text-xs text-slate-500 mt-1">Based on recorded fuel logs</p>
         </div>
       </div>
 
       {/* Asset Performance & ROI Table (PDF Section 15.2) */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+      <div className="panel animate-card overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900">Vehicle Capital ROI & Cost Breakdown</h2>
@@ -87,7 +90,7 @@ export default function Analytics() {
           </div>
           <button
             onClick={() => exportToCSV('vehicles')}
-            className="text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg transition"
+            className="text-xs font-bold text-teal-700 hover:text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg transition"
           >
             Export Master CSV
           </button>

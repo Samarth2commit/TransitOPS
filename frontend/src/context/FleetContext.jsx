@@ -86,8 +86,8 @@ export function FleetProvider({ children }) {
   return (
     <FleetContext.Provider value={value}>
       {children}
-      {busy && <div role="status" className="fixed inset-x-0 top-0 z-[80] bg-teal-800 py-1 text-center text-xs text-white">Updating fleet…</div>}
-      {toast && <div role={toast.type === 'success' ? 'status' : 'alert'} className={`fixed top-1 right-2 sm:bottom-5 sm:right-5 sm:top-auto z-[90] max-w-[85vw] rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-xl ${toast.type === 'success' ? 'bg-teal-800' : 'bg-rose-800'}`}>{toast.message}</div>}
+      {busy && <div role="status" className="fixed inset-x-0 top-0 z-[80] bg-gradient-to-r from-[#0b192c] via-teal-700 to-[#0b192c] py-1 text-center text-xs font-semibold tracking-wide text-teal-100 shadow-sm">Updating fleet…</div>}
+      {toast && <div role={toast.type === 'success' ? 'status' : 'alert'} className={`animate-toast fixed top-2 right-2 sm:bottom-5 sm:right-5 sm:top-auto z-[90] max-w-[85vw] rounded-2xl border px-5 py-3 text-sm font-semibold text-white shadow-2xl backdrop-blur-md ${toast.type === 'success' ? 'border-teal-400/30 bg-[#0b192c]/95 text-teal-50' : 'border-rose-400/30 bg-rose-900/95 text-rose-50'}`}>{toast.message}</div>}
     </FleetContext.Provider>
   );
 }

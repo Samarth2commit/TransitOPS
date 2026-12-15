@@ -24,15 +24,17 @@ export default function MainLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-800 font-sans" onKeyDown={event => { if (event.key === 'Escape') setMenu(false); }}>
-      {menu && <button type="button" aria-label="Close menu" className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden" onClick={() => setMenu(false)} />}
-      <div className={`${menu ? 'fixed inset-y-0 left-0 z-40' : 'hidden'} lg:sticky lg:top-0 lg:block h-dvh overflow-y-auto`}>
+    <div className="flex min-h-screen text-slate-800" onKeyDown={event => { if (event.key === 'Escape') setMenu(false); }}>
+      {menu && <button type="button" aria-label="Close menu" className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-xs lg:hidden" onClick={() => setMenu(false)} />}
+      <div className={`${menu ? 'fixed inset-y-0 left-0 z-40 animate-enter' : 'hidden'} lg:sticky lg:top-0 lg:block h-dvh overflow-y-auto`}>
         <Sidebar onNavigate={() => setMenu(false)} />
       </div>
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Navbar toggleMenu={() => setMenu(!menu)} />
         <main className="flex-1 p-4 md:p-7 overflow-y-auto max-w-7xl w-full mx-auto">
-          <Outlet />
+          <div key={location.pathname} className="animate-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

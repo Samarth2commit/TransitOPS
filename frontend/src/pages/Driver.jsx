@@ -32,11 +32,11 @@ export default function Driver() {
 function Journey({trip:t, disabled, act, manager,locale}) {
   const s=languages[locale];
   const query = '?trip='+t.id;
-  return <article className="panel overflow-hidden">
-    <div className="bg-[#10243b] p-5 text-white">
-      <div className="flex items-center justify-between"><span className="text-xs font-semibold text-teal-200">{t.tripNumber} · {t.driverName}</span><span className="badge">{t.status}</span></div>
-      <h2 className="mt-5 flex items-center gap-3 text-2xl font-semibold"><Truck className="text-teal-300"/>{t.vehicleReg}</h2>
-      <p className="mt-1 text-sm text-slate-300">{t.vehicleName} · {t.cargoWeight} kg · {t.distance} km</p>
+  return <article className="panel animate-card overflow-hidden">
+    <div className="hero-banner p-5 text-white sm:p-6">
+      <div className="flex items-center justify-between"><span className="glass-pill">{t.tripNumber} · {t.driverName}</span><span className="badge">{t.status}</span></div>
+      <h2 className="mt-5 flex items-center gap-3 text-2xl font-extrabold tracking-tight"><span className="rounded-xl bg-teal-400/15 p-2 text-teal-300 ring-1 ring-teal-300/30"><Truck className="size-5"/></span><span className="font-mono">{t.vehicleReg}</span></h2>
+      <p className="mt-1.5 text-sm text-slate-300">{t.vehicleName} · {t.cargoWeight} kg · {t.distance} km</p>
     </div>
     <div className="p-5">
       <ol className="space-y-4 border-l border-dashed border-slate-300 pl-5">

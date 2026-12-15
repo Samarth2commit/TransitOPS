@@ -43,7 +43,12 @@ function CameraScan({ onScan, onStop, facing }) {
     })();
     return ()=>{active=false;stop();};
   }, [facing, onScan]);
-  return <><video ref={video} muted playsInline className="max-h-64 w-full rounded-xl bg-slate-900"/>{error && <p role="alert">{error}</p>}<button className="secondary" onClick={onStop}>Stop camera</button></>;
+  return <div className="relative overflow-hidden rounded-2xl border border-teal-400/30 bg-[#0b192c]">
+    <video ref={video} muted playsInline className="max-h-64 w-full object-cover"/>
+    <div aria-hidden="true" className="animate-scan-beam pointer-events-none absolute inset-x-4 top-2 h-0.5 bg-gradient-to-r from-transparent via-teal-400 to-transparent shadow-[0_0_12px_#2dd4bf]"/>
+    {error && <p role="alert" className="p-3 text-xs font-semibold text-rose-200">{error}</p>}
+    <div className="p-2"><button className="secondary w-full" onClick={onStop}>Stop camera</button></div>
+  </div>;
 }
 
 function VehicleScanner({trip}) {
@@ -72,9 +77,10 @@ function VehicleScanner({trip}) {
       scan(code);
     } catch { showToast('Select a readable PNG or JPEG image.', 'error'); }
   }
-  return <article className="panel space-y-4 p-5">
-    <div className="flex items-center justify-between gap-2"><strong>{trip.vehicleReg}</strong><span className="badge">{trip.status}</span></div>
-    <p className="text-sm">{trip.source} → {trip.destination}<br/>{trip.driverName} · {trip.parking}</p>
+  return <article className="panel animate-card space-y-4 overflow-hidden">
+    <div className="hero-banner flex items-center justify-between gap-2 p-5 text-white"><strong className="font-mono text-lg">{trip.vehicleReg}</strong><span className="badge">{trip.status}</span></div>
+    <div className="space-y-4 px-5 pb-5">
+    <p className="text-sm text-slate-700">{trip.source} → {trip.destination}<br/><span className="text-xs text-slate-500">{trip.driverName} · {trip.parking}</span></p>
     <div className="no-print grid gap-2">
       {trip.status==='Driver Accepted' && (role==='Driver' || demo) ? <>
         {camera ? <><CameraScan facing={camera} onScan={scan} onStop={()=>setCamera('')}/><button className="secondary" onClick={()=>setCamera(camera==='user'?'environment':'user')}>Switch camera</button></> : <button className="primary" onClick={()=>setCamera('environment')}><Camera size={17}/>Start camera</button>}
@@ -87,7 +93,8 @@ function VehicleScanner({trip}) {
       </> : <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{trip.status === 'Assigned' ? 'Waiting for driver acceptance. Scanning is locked.' : 'The assigned driver can scan this code.'}</p>}
       {(demo || role==='Driver') && <Link className="secondary" to={'/driver?trip='+trip.id}>Back to driver view</Link>}
     </div>
-    {url && <div className="border-t border-slate-200 pt-4 text-center"><strong>{trip.tripNumber} · Vehicle QR</strong><img src={url} alt="Assigned vehicle QR" className="mx-auto w-52"/><p className="mb-3 text-sm">Place this trip’s code on the assigned truck.</p><div className="no-print flex flex-wrap justify-center gap-2"><a download={trip.tripNumber+'.png'} href={url} className="secondary">Download QR</a><button className="secondary" onClick={()=>window.print()}><Printer size={16}/>Print manifest</button></div></div>}
+    {url && <div className="border-t border-slate-200 pt-4 text-center"><strong>{trip.tripNumber} · Vehicle QR</strong><img src={url} alt="Assigned vehicle QR" className="mx-auto my-2 w-52 rounded-2xl border border-slate-200 p-2 shadow-xs"/><p className="mb-3 text-sm text-slate-600">Place this trip’s code on the assigned truck.</p><div className="no-print flex flex-wrap justify-center gap-2"><a download={trip.tripNumber+'.png'} href={url} className="secondary">Download QR</a><button className="secondary" onClick={()=>window.print()}><Printer size={16}/>Print manifest</button></div></div>}
+    </div>
   </article>;
 }
 

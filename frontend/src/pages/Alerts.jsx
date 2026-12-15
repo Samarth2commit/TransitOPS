@@ -22,14 +22,14 @@ export default function Alerts() {
       </div>
       <div className="flex flex-wrap gap-2">
         {notifications.some(n=>n.channel==='In-app' && !n.readAt) && <button className="primary" disabled={busy} onClick={()=>run('markRead',{})}>Mark all read</button>}
-        {['All', ...Object.keys(icons)].map(channel => <button key={channel} onClick={() => setFilter(channel)} aria-pressed={filter === channel} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold aria-pressed:bg-slate-900 aria-pressed:text-white">{channel}</button>)}
+        {['All', ...Object.keys(icons)].map(channel => <button key={channel} onClick={() => setFilter(channel)} aria-pressed={filter === channel} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50/40 aria-pressed:border-[#0b192c] aria-pressed:bg-[#0b192c] aria-pressed:text-white">{channel}</button>)}
       </div>
-      <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+      <ul className="panel divide-y divide-slate-200/80 overflow-hidden">
         {!visible.length && <li className="p-10 text-center text-slate-500">No alerts here yet. Dispatch a trip to record the first one.</li>}
-        {visible.map(item => {
+        {visible.map((item, idx) => {
           const Icon = icons[item.channel];
-          return <li key={item.id} className="flex flex-wrap items-start gap-4 p-5">
-            <Icon className="mt-1 size-5 text-teal-700" />
+          return <li key={item.id} className={`animate-card stagger-${Math.min(idx+1,6)} flex flex-wrap items-start gap-4 p-5 transition-colors hover:bg-slate-50/70`}>
+            <span className="rounded-xl bg-teal-50 p-2.5 text-teal-700 ring-1 ring-teal-200/60"><Icon className="size-5" /></span>
             <div className="min-w-48 flex-1 text-sm">
               <h2 className="font-bold">{item.channel==='In-app' && !item.readAt && <button onClick={()=>run('markRead',{id:item.id})} className="badge mr-2" title="Mark read">Unread</button>}{item.channel} · {item.recipient}</h2>
               <p className="my-1 break-words">{item.message}</p>

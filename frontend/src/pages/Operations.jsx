@@ -8,6 +8,7 @@ import {daysLeft,matches} from '../domain/operations';
 import {fleetDate} from '../domain/fleet';
 import {Share} from './Tracking';
 import Accounts from './Accounts';
+import { OperationsHubArtwork } from '../components/FleetVisuals';
 
 const tabs=[['ask','Fleet assistant',Sparkles],['loads','Return loads',Repeat2],['accounts','Profit & Khata',Wallet],['receipts','Receipts',Receipt],['billing','Invoices & POD',FileCheck],['tracking','Customer & GPS',Route],['documents','Documents',FolderClock],['health','Vehicle health',HeartPulse],['drivers','Scorecards',Award]];
 const formatNow=()=>fleetDate(new Date().toISOString());
@@ -69,9 +70,21 @@ export default function Operations(){
   const selected=show.find(([key])=>key===p.get('tab'))||show[0];const page=selected[0];
   const jobs=f.trips.filter(t=>t.vehicleId),t=jobs.find(x=>x.id===p.get('trip'))||jobs.find(x=>x.status==='In Transit')||jobs[0];
   const needsTrip=['loads','accounts','receipts','billing','tracking'].includes(page);
-  return <div className="workspace space-y-5"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">Operations</p><h1 className="title">{selected[1]}</h1></div>
-    {needsTrip&&t&&<label className="label max-w-full">Working trip<select className="field" value={t.id} onChange={e=>set({tab:page,trip:e.target.value})}>{jobs.map(x=><option key={x.id} value={x.id}>{x.tripNumber} · {x.source} → {x.destination} · {x.status}</option>)}</select></label>}</div>
+  return <div className="workspace space-y-5">
+    <section className="hero-banner animate-card rounded-3xl p-5 text-white">
+      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div>
+          <p className="glass-pill mb-2">Operations</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{selected[1]}</h1>
+          <p className="mt-1 text-xs text-slate-300 sm:text-sm">Unified dispatch intelligence, trip Khata, OCR receipts, geofence links, and compliance.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {needsTrip&&t&&<label className="block min-w-0 text-xs font-semibold text-teal-100">Working trip<select className="mt-1.5 block w-full min-w-0 rounded-xl border border-white/20 bg-[#0b192c]/85 px-3 py-2.5 text-sm font-semibold text-white focus:border-teal-400 focus:outline-none" value={t.id} onChange={e=>set({tab:page,trip:e.target.value})}>{jobs.map(x=><option key={x.id} value={x.id}>{x.tripNumber} · {x.source} → {x.destination} · {x.status}</option>)}</select></label>}
+          <OperationsHubArtwork className="hidden h-20 w-36 shrink-0 md:block" alt="TransitOPS operations network" />
+        </div>
+      </div>
+    </section>
     <nav aria-label="Operations tools" className="work-nav">{show.map(([key,name,Icon])=><button key={key} aria-pressed={key===page} onClick={()=>set({tab:key,...(t?{trip:t.id}:{})})}><Icon size={16}/>{name}</button>)}</nav>
-    {needsTrip?(!t?<p>Assign a trip to begin.</p>:<section className="space-y-5" data-trip={t.id} key={page+t.id}>{page==='loads'?<Loads t={t}/>:page==='tracking'?<Share trip={t}/>:<Accounts page={page} trip={t}/>}</section>):page==='ask'?<Assistant/>:page==='health'?<Health/>:page==='documents'?<Documents/>:<Drivers/>}
+    {needsTrip?(!t?<p className="panel p-6 text-sm">Assign a trip to begin.</p>:<section className="space-y-5 animate-enter" data-trip={t.id} key={page+t.id}>{page==='loads'?<Loads t={t}/>:page==='tracking'?<Share trip={t}/>:<Accounts page={page} trip={t}/>}</section>):<div key={page} className="animate-enter">{page==='ask'?<Assistant/>:page==='health'?<Health/>:page==='documents'?<Documents/>:<Drivers/>}</div>}
   </div>;
 }

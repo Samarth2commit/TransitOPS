@@ -7,6 +7,7 @@ import {
   X
 } from 'lucide-react';
 import { useFleet } from '../context/contexts';
+import { TruckShowcaseVisual } from '../components/FleetVisuals';
 
 export default function Maintenance() {
   const { 
@@ -90,9 +91,11 @@ export default function Maintenance() {
         </button>
       </div>
 
+      <TruckShowcaseVisual accent="amber" label="Workshop & Preventive Care" sub={`${activeRepairsCount} vehicles in workshop · ${completedRepairsCount} services completed`} />
+
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+        <div className="panel-interactive animate-card stagger-1 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Active In Shop</span>
             <div className="p-2 bg-amber-50 text-amber-600 rounded-xl"><Wrench className="w-4 h-4" /></div>
@@ -101,7 +104,7 @@ export default function Maintenance() {
           <p className="text-xs text-slate-500 mt-1">Temporarily removed from dispatch pool</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+        <div className="panel-interactive animate-card stagger-2 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Services Completed</span>
             <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl"><CheckCircle2 className="w-4 h-4" /></div>
@@ -110,10 +113,10 @@ export default function Maintenance() {
           <p className="text-xs text-slate-500 mt-1">Restored to Available fleet status</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+        <div className="panel-interactive animate-card stagger-3 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Maintenance Spend</span>
-            <div className="p-2 bg-blue-50 text-blue-600 rounded-xl"><DollarSign className="w-4 h-4" /></div>
+            <div className="p-2 bg-teal-50 text-teal-700 rounded-xl"><DollarSign className="w-4 h-4" /></div>
           </div>
           <span className="text-3xl font-black text-slate-900">₹{totalSpend.toLocaleString()}</span>
           <p className="text-xs text-slate-500 mt-1">Direct fleet upkeep expenditure</p>
@@ -121,15 +124,15 @@ export default function Maintenance() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="bg-white p-3 rounded-2xl shadow-xs border border-slate-200/80 flex items-center space-x-2">
+      <div className="panel p-3 flex items-center space-x-2">
         {['All', 'In Progress', 'Completed'].map((st) => (
           <button
             key={st}
             onClick={() => setStatusFilter(st)}
             className={`px-4 py-1.5 rounded-xl text-xs font-bold transition shrink-0 ${
               statusFilter === st
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-[#0b192c] text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-900'
             }`}
           >
             {st} ({st === 'All' ? maintenanceLogs.length : maintenanceLogs.filter(m => m.status === st).length})
@@ -138,7 +141,7 @@ export default function Maintenance() {
       </div>
 
       {/* Maintenance Table */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+      <div className="panel animate-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -211,8 +214,8 @@ export default function Maintenance() {
 
       {/* Schedule Maintenance Modal (PDF Section 8.3) */}
       {showLogModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-modal">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center space-x-2">
                 <div className="p-2 bg-amber-100 text-amber-700 rounded-xl"><Wrench className="w-5 h-5" /></div>
@@ -312,8 +315,8 @@ export default function Maintenance() {
 
       {/* Complete Maintenance Modal */}
       {completingLog && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-modal">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="font-bold text-slate-900">Complete Vehicle Service</h3>

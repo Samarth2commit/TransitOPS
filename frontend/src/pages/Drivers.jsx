@@ -85,14 +85,14 @@ export default function Drivers() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 flex items-center tracking-tight">
-            <Users className="w-7 h-7 mr-3 text-indigo-600" /> Driver Management & Compliance
+            <span className="mr-3 rounded-xl bg-teal-50 p-2 text-teal-700 ring-1 ring-teal-200/70"><Users className="w-6 h-6" /></span> Driver Management & Compliance
           </h1>
           <p className="text-sm text-slate-500 mt-1">Track driver safety scoring, license validity milestones, and dispatch duty status.</p>
         </div>
 
         <button hidden={role!=='Fleet Manager'}
           onClick={() => setShowAddModal(true)}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold flex items-center justify-center space-x-2 shadow-sm transition transform active:scale-95"
+          className="primary"
         >
           <Plus className="w-4 h-4" />
           <span>Register New Driver</span>
@@ -101,7 +101,7 @@ export default function Drivers() {
 
       {role === 'Fleet Manager' && <TeamAccess/>}
       {/* Search & Filter */}
-      <div className="bg-white p-4 rounded-2xl shadow-xs border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
           <input
@@ -109,7 +109,7 @@ export default function Drivers() {
             placeholder="Search driver by name, license number, or category..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+            className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
           />
         </div>
 
@@ -120,8 +120,8 @@ export default function Drivers() {
               onClick={() => setStatusFilter(st)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition shrink-0 ${
                 statusFilter === st
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#0b192c] text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-900'
               }`}
             >
               {st}
@@ -131,7 +131,7 @@ export default function Drivers() {
       </div>
 
       {/* Drivers Master Table */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+      <div className="panel animate-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -158,7 +158,7 @@ export default function Drivers() {
                     <tr key={d.id} className="hover:bg-slate-50/60 transition">
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-3">
-                          <div className="w-9 h-9 rounded-full bg-indigo-50 text-indigo-700 font-black flex items-center justify-center text-xs border border-indigo-100">
+                          <div className="w-9 h-9 rounded-full bg-teal-50 text-teal-800 font-black flex items-center justify-center text-xs border border-teal-200">
                             {d.name.split(' ').map(n => n[0]).join('')}
                           </div>
                           <div>
@@ -202,9 +202,9 @@ export default function Drivers() {
                         </div>
                         <div className="w-24 bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${
+                            className={`animate-bar h-full rounded-full ${
                               d.score >= 90 ? 'bg-emerald-500' :
-                              d.score >= 75 ? 'bg-blue-500' :
+                              d.score >= 75 ? 'bg-teal-500' :
                               d.score >= 60 ? 'bg-amber-500' : 'bg-red-500'
                             }`}
                             style={{ width: `${d.score}%` }}
@@ -248,11 +248,11 @@ export default function Drivers() {
 
       {/* Register Driver Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90dvh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90dvh] overflow-y-auto animate-modal">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center space-x-2">
-                <div className="p-2 bg-indigo-100 text-indigo-600 rounded-xl"><Users className="w-5 h-5" /></div>
+                <div className="p-2 bg-teal-100 text-teal-700 rounded-xl"><Users className="w-5 h-5" /></div>
                 <h2 className="text-lg font-bold text-slate-900">Register Driver Profile</h2>
               </div>
               <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
@@ -350,7 +350,7 @@ export default function Drivers() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-md transition"
+                  className="primary"
                 >
                   Register Driver
                 </button>

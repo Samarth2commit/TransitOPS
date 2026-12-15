@@ -6,6 +6,7 @@ import {
   X
 } from 'lucide-react';
 import { useAuth, useFleet } from '../context/contexts';
+import { TruckShowcaseVisual } from '../components/FleetVisuals';
 
 export default function Vehicles() {
   const { role } = useAuth();
@@ -84,22 +85,24 @@ export default function Vehicles() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 flex items-center tracking-tight">
-            <Truck className="w-7 h-7 mr-3 text-blue-600" /> Vehicle Registry & Fleet Master
+            <span className="mr-3 rounded-xl bg-teal-50 p-2 text-teal-700 ring-1 ring-teal-200/70"><Truck className="w-6 h-6" /></span> Vehicle Registry & Fleet Master
           </h1>
           <p className="text-sm text-slate-500 mt-1">Manage physical vehicle inventory, payload thresholds, and active statuses.</p>
         </div>
 
         <button
           hidden={role!=='Fleet Manager'} onClick={() => setShowAddModal(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold flex items-center justify-center space-x-2 shadow-sm transition transform active:scale-95"
+          className="primary"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Vehicle</span>
         </button>
       </div>
 
+      <TruckShowcaseVisual label="Fleet Asset Registry" sub={`${vehicles.length} registered vehicles · ${vehicles.filter(v => v.status === 'Available').length} ready for dispatch`} />
+
       {/* Search & Filter Bar */}
-      <div className="bg-white p-4 rounded-2xl shadow-xs border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
           <input
@@ -107,7 +110,7 @@ export default function Vehicles() {
             placeholder="Search by registration, model or type"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+            className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
           />
         </div>
 
@@ -118,8 +121,8 @@ export default function Vehicles() {
               onClick={() => setStatusFilter(st)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition shrink-0 ${
                 statusFilter === st
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#0b192c] text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-900'
               }`}
             >
               {st}
@@ -129,7 +132,7 @@ export default function Vehicles() {
       </div>
 
       {/* Vehicle Master Table */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+      <div className="panel animate-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -184,7 +187,7 @@ export default function Vehicles() {
                       <div className="flex items-center justify-end space-x-2">
                         <button
                           onClick={() => setSelectedVehicle(v)}
-                          className="px-2.5 py-1 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition"
+                          className="px-2.5 py-1 text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg transition"
                         >
                           View Details
                         </button>
@@ -209,11 +212,11 @@ export default function Vehicles() {
 
       {/* Add Vehicle Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-modal">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center space-x-2">
-                <div className="p-2 bg-blue-100 text-blue-600 rounded-xl"><Truck className="w-5 h-5" /></div>
+                <div className="p-2 bg-teal-100 text-teal-700 rounded-xl"><Truck className="w-5 h-5" /></div>
                 <h2 className="text-lg font-bold text-slate-900">Register New Vehicle</h2>
               </div>
               <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
@@ -342,7 +345,7 @@ export default function Vehicles() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md transition"
+                  className="primary"
                 >
                   Register Vehicle
                 </button>
@@ -354,8 +357,8 @@ export default function Vehicles() {
 
       {/* Vehicle Detail Drawer / Modal */}
       {selectedVehicle && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-modal">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <h2 className="text-xl font-bold text-slate-900">{selectedVehicle.name}</h2>

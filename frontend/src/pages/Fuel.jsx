@@ -10,6 +10,7 @@ import {
   X
 } from 'lucide-react';
 import { useFleet } from '../context/contexts';
+import { TelemetryWaveVisual } from '../components/FleetVisuals';
 
 export default function FuelPage() {
   const { run,
@@ -70,7 +71,7 @@ export default function FuelPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 flex items-center tracking-tight">
-            <Fuel className="w-7 h-7 mr-3 text-cyan-600" /> Fuel Intelligence & Expense Operations
+            <span className="mr-3 rounded-xl bg-teal-50 p-2 text-teal-700 ring-1 ring-teal-200/70"><Fuel className="w-6 h-6" /></span> Fuel Intelligence & Expense Operations
           </h1>
           <p className="text-sm text-slate-500 mt-1">Compare recorded fuel with each vehicle’s expected consumption and review unusual entries.</p>
         </div>
@@ -78,14 +79,14 @@ export default function FuelPage() {
         <div className="flex items-center space-x-3">
           <button
             onClick={() => setShowLogFuelModal(true)}
-            className="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2.5 rounded-xl font-bold flex items-center space-x-2 shadow-sm transition transform active:scale-95 text-xs sm:text-sm"
+            className="primary text-xs sm:text-sm"
           >
             <Plus className="w-4 h-4" />
             <span>Log Fuel Refill</span>
           </button>
           <button
             onClick={() => setShowLogExpenseModal(true)}
-            className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl font-bold flex items-center space-x-2 shadow-sm transition transform active:scale-95 text-xs sm:text-sm"
+            className="secondary text-xs sm:text-sm"
           >
             <Receipt className="w-4 h-4" />
             <span>Log Expense</span>
@@ -93,30 +94,32 @@ export default function FuelPage() {
         </div>
       </div>
 
+      <TelemetryWaveVisual title="Fuel Baseline & Anomaly Watch" subtitle={`${fuelLogs.length} fuel entries tracked · ${highRiskAnomaliesCount} high-risk anomalies flagged`} />
+
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+        <div className="panel-interactive animate-card stagger-1 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Fleet Avg Efficiency</span>
-            <div className="p-2 bg-cyan-50 text-cyan-600 rounded-xl"><TrendingUp className="w-4 h-4" /></div>
+            <div className="p-2 bg-teal-50 text-teal-700 rounded-xl"><TrendingUp className="w-4 h-4" /></div>
           </div>
           <span className="text-3xl font-black text-slate-900">3.8 km/L</span>
           <p className="text-xs text-emerald-600 font-semibold mt-1">+4.2% optimal burn rate</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+        <div className="panel-interactive animate-card stagger-2 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">High Risk Anomalies</span>
-            <div className="p-2 bg-red-50 text-red-600 rounded-xl"><AlertTriangle className="w-4 h-4" /></div>
+            <div className="p-2 bg-rose-50 text-rose-600 rounded-xl"><AlertTriangle className="w-4 h-4" /></div>
           </div>
-          <span className="text-3xl font-black text-red-600">{highRiskAnomaliesCount} Flagged</span>
+          <span className="text-3xl font-black text-rose-700">{highRiskAnomaliesCount} Flagged</span>
           <p className="text-xs text-slate-500 mt-1">Requires immediate financial review</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80">
+        <div className="panel-interactive animate-card stagger-3 p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Operational Spend</span>
-            <div className="p-2 bg-blue-50 text-blue-600 rounded-xl"><DollarSign className="w-4 h-4" /></div>
+            <div className="p-2 bg-amber-50 text-amber-700 rounded-xl"><DollarSign className="w-4 h-4" /></div>
           </div>
           <span className="text-3xl font-black text-slate-900">₹{totalExpensesCost.toLocaleString()}</span>
           <p className="text-xs text-slate-500 mt-1">Fuel: ₹{totalFuelCost.toLocaleString()}</p>
@@ -129,8 +132,8 @@ export default function FuelPage() {
           onClick={() => setActiveTab('fuel')}
           className={`px-5 py-2 rounded-xl text-sm font-bold transition flex items-center space-x-2 ${
             activeTab === 'fuel'
-              ? 'bg-cyan-600 text-white shadow-sm'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-[#0b192c] text-white shadow-sm'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
           <Fuel className="w-4 h-4" />
@@ -140,8 +143,8 @@ export default function FuelPage() {
           onClick={() => setActiveTab('expenses')}
           className={`px-5 py-2 rounded-xl text-sm font-bold transition flex items-center space-x-2 ${
             activeTab === 'expenses'
-              ? 'bg-slate-900 text-white shadow-sm'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-[#0b192c] text-white shadow-sm'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
           <Receipt className="w-4 h-4" />
@@ -151,7 +154,7 @@ export default function FuelPage() {
 
       {/* Tab 1: Fuel Intelligence Table (PDF Section 11) */}
       {activeTab === 'fuel' && (
-        <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+        <div className="panel animate-enter overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -216,7 +219,7 @@ export default function FuelPage() {
 
       {/* Tab 2: Expense Ledger */}
       {activeTab === 'expenses' && (
-        <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+        <div className="panel animate-enter overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -257,11 +260,11 @@ export default function FuelPage() {
 
       {/* Log Fuel Modal (PDF Section 11) */}
       {showLogFuelModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-modal">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center space-x-2">
-                <div className="p-2 bg-cyan-100 text-cyan-700 rounded-xl"><Fuel className="w-5 h-5" /></div>
+                <div className="p-2 bg-teal-100 text-teal-700 rounded-xl"><Fuel className="w-5 h-5" /></div>
                 <h2 className="text-lg font-bold text-slate-900">Record Fuel Refill & Telematics</h2>
               </div>
               <button onClick={() => setShowLogFuelModal(false)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
@@ -341,7 +344,7 @@ export default function FuelPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl shadow-md transition"
+                  className="primary"
                 >
                   Analyze & Record Fuel
                 </button>
@@ -353,8 +356,8 @@ export default function FuelPage() {
 
       {/* Log Expense Modal */}
       {showLogExpenseModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-modal">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center space-x-2">
                 <div className="p-2 bg-slate-900 text-white rounded-xl"><Receipt className="w-5 h-5" /></div>

@@ -18,20 +18,20 @@ export default function Feedback() {
   }
 
   return <>
-    <button onClick={() => { setStatus(''); dialog.current.showModal(); }} className="flex items-center gap-1.5 text-xs font-bold text-teal-800 hover:underline">
-      <MessageSquareText className="size-4" />Feedback
+    <button onClick={() => { setStatus(''); dialog.current.showModal(); }} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-teal-800 transition hover:bg-teal-50">
+      <MessageSquareText className="size-3.5" />Feedback
     </button>
-    <dialog ref={dialog} aria-labelledby="feedback-title" className="m-auto w-[min(92vw,440px)] rounded-2xl p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/50">
-      <div className="flex items-center justify-between">
-        <h2 id="feedback-title" className="text-xl font-bold">Review TransitOPS</h2>
-        <button aria-label="Close feedback" onClick={() => dialog.current.close()}><X className="size-5" /></button>
+    <dialog ref={dialog} aria-labelledby="feedback-title" className="animate-modal m-auto w-[min(92vw,440px)] rounded-3xl border border-slate-200 p-6 text-slate-900 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-xs">
+      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 id="feedback-title" className="text-lg font-extrabold tracking-tight">Review TransitOPS</h2>
+        <button aria-label="Close feedback" className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" onClick={() => dialog.current.close()}><X className="size-5" /></button>
       </div>
-      <p className="my-3 leading-6 text-slate-600">Copy your note and send it back to the person who shared this demo. Nothing is sent automatically. Leave out personal details.</p>
-      <label className="font-semibold">What worked? What got in your way?
-        <textarea rows={5} maxLength={1000} ref={field} value={message} onChange={event => { setMessage(event.target.value); setStatus(''); }} className="mt-2 w-full rounded-xl border border-slate-300 p-3 font-normal" />
+      <p className="my-3 text-sm leading-6 text-slate-600">Copy your note and send it back to the person who shared this demo. Nothing is sent automatically. Leave out personal details.</p>
+      <label className="text-xs font-bold uppercase tracking-wider text-slate-700">What worked? What got in your way?
+        <textarea rows={5} maxLength={1000} ref={field} value={message} onChange={event => { setMessage(event.target.value); setStatus(''); }} className="field mt-2 font-normal" />
       </label>
-      <button disabled={!message.trim()} onClick={copy} className="mt-4 rounded-lg bg-teal-700 px-5 py-3 font-semibold text-white disabled:opacity-50">Copy feedback</button>
-      <p role="status" className="mt-2 text-sm text-teal-800">{status}</p>
+      <button disabled={!message.trim()} onClick={copy} className="primary mt-4 w-full">Copy feedback</button>
+      <p role="status" className="mt-2 text-xs font-semibold text-teal-800">{status}</p>
     </dialog>
   </>;
 }

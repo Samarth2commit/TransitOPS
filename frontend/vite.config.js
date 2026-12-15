@@ -62,7 +62,7 @@ const demoPrivacy = {
 export default defineConfig(({ mode }) => ({
   publicDir: mode === 'review' ? false : 'public',
   plugins: [react(), tailwindcss(), receiptFiles, reviewReport, mode === 'review' && demoPrivacy],
-  build: { outDir: 'build' },
+  build: { outDir: 'build', assetsInlineLimit: mode === 'review' ? 150000 : 4096 },
   server: {
     port: 3000,
     host: true,
