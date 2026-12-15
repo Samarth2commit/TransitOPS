@@ -14,7 +14,7 @@ function Directions({ origin, destination, children }) {
 export default function Driver() {
   const [locale,choose]=useState('en-IN');
   const { trips, run, demo, busy } = useFleet();
-  const { role } = useAuth();
+  const { role, currentUser } = useAuth();
   const [params, select] = useSearchParams();
   const jobs = trips.filter(t=>['Assigned','Driver Accepted','In Transit','Delivered'].includes(t.status));
   const trip = params.has('trip') ? trips.find(t=>t.id===params.get('trip') && t.driverId) : jobs.find(t=>t.status==='Driver Accepted') || jobs.find(t=>t.status==='Assigned') || jobs[0];
@@ -25,7 +25,7 @@ export default function Driver() {
     {demo && <label className="label">Preview assignment<select className="field" value={trip?.id || ''} onChange={e=>select({trip:e.target.value})}>
       {!trip && <option value="">Select a trip</option>}{[...new Set([trip,...jobs])].filter(Boolean).map(t=><option key={t.id} value={t.id}>{t.tripNumber} · {t.driverName} · {t.status}</option>)}
     </select></label>}
-    {trip ? <Journey locale={locale} key={trip.id} trip={trip} disabled={busy} act={action=>{select({trip:trip.id});run(action,{ id:trip.id });}} manager={manager}/> : <p className="panel p-5">No current assignment. Refresh to check for changes.</p>}
+    {trip ? <Journey locale={locale} key={trip.id} trip={trip} disabled={busy} act={action=>{select({trip:trip.id});run(action,{ id:trip.id });}} manager={manager}/> : <p className="panel p-5">{currentUser?.awaitingRoster ? 'Your manager needs to link your account to the driver roster. Reload after they confirm.' : 'No current assignment. Refresh to check for changes.'}</p>}
   </section>;
 }
 

@@ -2,6 +2,9 @@
   "name": "transitops",
   "private": true,
   "scripts": {
+    "build:cloudflare": "node scripts/cloudflare-build.mjs",
+    "test:cloudflare": "node --test tests/cloudflare.test.mjs",
+    "deploy:cloudflare": "npm run build:cloudflare && npm run test:cloudflare && wrangler deploy",
     "test:browser": "node scripts/browser-check.mjs",
     "setup": "npm ci --include=dev && npm ci --prefix backend && npm ci --prefix frontend --include=dev",
     "build:script": "node apps-script/build.mjs",
@@ -16,6 +19,10 @@
     "check": "npm run phase1:check"
   },
   "devDependencies": {
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.0",
+    "wrangler": "4.173.1"
+  },
+  "dependencies": {
+    "jose": "6.3.1"
   }
 }

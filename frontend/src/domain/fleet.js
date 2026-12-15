@@ -235,9 +235,9 @@ export function applyAction(fleet, action, data, id, now, channels = {}, actorId
       for (const item of fleet.notifications) {
         if (item.channel !== 'In-app' || (data.id && item.id !== data.id)) continue;
         if (actorId) {
-          item.readBy ||= [];
+          if (!item.readBy) item.readBy = [];
           if (!item.readBy.includes(actorId)) item.readBy.push(actorId);
-        } else item.readAt ||= now;
+        } else if (!item.readAt) item.readAt = now;
       }
       return 'Marked as read.';
     }

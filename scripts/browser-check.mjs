@@ -13,6 +13,8 @@ const server = createServer((req,res)=>{
 });
 const operationsOnly = process.argv.includes('--operations');
 const external = process.argv.slice(2).find(arg=>!arg.startsWith('--'));
+const cloudflare = process.argv.includes('--cloudflare');
+if (cloudflare) assert.ok(external, 'Give the Cloudflare URL after --cloudflare');
 if (!external) await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base = external ? new URL(external).origin : 'http://127.0.0.1:' + server.address().port;
 await mkdir('output/visuals',{recursive:true});
@@ -20,7 +22,7 @@ let browser;
 try {
   browser = await chromium.launch({channel: process.env.BROWSER_CHANNEL || 'chrome'});
   for (const width of [1366,390]) {
-    await checkOperations(browser, base, width, { built: !external });
+    await checkOperations(browser, base, width, { built: !external || cloudflare, cloudflare });
     if (operationsOnly) continue;
     const page = await browser.newPage({viewport:{width,height:width===390?844:900}});
     page.setDefaultTimeout(12000);
@@ -28,7 +30,10 @@ try {
     page.on('pageerror', e=>errors.push(e.message));
     page.on('dialog', d=>d.accept());
     page.on('console', m=>{if(m.type()==='error')console.log(m.text().slice(0,200));});
-    page.on('request', req=>{if (req.url().startsWith('http') && (new URL(req.url()).origin!==base || req.url().includes('/api/'))) errors.push('Unexpected network request');});
+    page.on('request', req=>{
+      if (cloudflare && req.method()==='GET' && req.url()===base+'/api/health') return;
+      if (req.url().startsWith('http') && (new URL(req.url()).origin!==base || req.url().includes('/api/'))) errors.push('Unexpected network request');
+    });
     const exact = name=>page.getByText(name,{exact:true}).first();
     const click = name=>exact(name).click();
     const open = async path=>{const response=await page.goto(base+path);assert.equal(response.status(),200);};
@@ -36,10 +41,14 @@ try {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Horizontal overflow on '+name);
       await page.screenshot({path:'output/visuals/'+name+'-'+width+'.png',fullPage:true,animations:'disabled'});
     };
+    const health = cloudflare && page.waitForResponse(base+'/api/health');
     await open('/');
+    const shared = health && (await (await health).json()).google;
     await exact('Explore local demo').waitFor();
-    assert.equal(await exact('Sign in with Google').count(),0);
+    if (shared) await exact('Sign in with Google').waitFor();
+    else assert.equal(await exact('Sign in with Google').count(),0);
     await snap('welcome');
+    if (shared) await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     assert.match(await page.locator(':focus').innerText(),/Explore local demo/);
     await page.keyboard.press('Enter');

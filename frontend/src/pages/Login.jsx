@@ -4,7 +4,7 @@ import { useAuth } from '../context/contexts';
 import { OperationsHubArtwork } from '../components/FleetVisuals';
 
 export default function Login() {
-  const { currentUser, busy, login, error, demoEnabled, loginAsRole, demoOnly } = useAuth();
+  const { currentUser, busy, login, error, demoEnabled, loginAsRole, demoOnly, googleReady = true } = useAuth();
   if (currentUser) return <Navigate to="/" replace />;
 
   return (
@@ -64,7 +64,7 @@ export default function Login() {
 
       <section className="flex items-center justify-center p-7 sm:p-12">
         <div className="panel animate-card w-full max-w-md p-7 sm:p-9">
-          {import.meta.env.MODE === 'review' || demoOnly ? <>
+          {import.meta.env.MODE === 'review' || demoOnly || (demoEnabled && !googleReady && !error) ? <>
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-teal-800">
               <Truck className="size-4" aria-hidden />Interactive demo
             </div>
@@ -90,7 +90,7 @@ export default function Login() {
             </div>
             <h2 className="text-3xl font-extrabold tracking-tight text-slate-950">Fleet sign-in</h2>
             <p className="mb-7 mt-2 text-sm leading-6 text-slate-600">Use the Google account approved by your fleet manager to access shared records.</p>
-            <button disabled={busy} onClick={login} className="secondary w-full py-3.5 text-base font-semibold text-slate-900">
+            <button disabled={busy || !googleReady} onClick={login} className="secondary w-full py-3.5 text-base font-semibold text-slate-900">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z" />
                 <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />

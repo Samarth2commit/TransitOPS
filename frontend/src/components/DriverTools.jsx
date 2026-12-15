@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react';
+import {useState,useEffect,useRef} from 'react';
 import {Claim,LedgerRows,Proof,Entry,Field} from './WorkKit';
 import {useFleet} from '../context/contexts';
 import {account} from '../domain/operations';
@@ -26,7 +26,18 @@ export function Voice({locale,t,act}) {
 }
 export default function DriverTools({trip:t,locale}){
   const f=useFleet();const a=account(f,t),s=languages[locale];const [online,setOnline]=useState(()=>typeof navigator==='undefined'||navigator.onLine!==false);
+  const [tracking,setTracking]=useState(false);const lastSent=useRef(0);
   useEffect(()=>{const update=()=>setOnline(navigator.onLine);window.addEventListener('online',update);window.addEventListener('offline',update);return ()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
+  useEffect(()=>{
+    if(!tracking || !t.zone || t.status!=='In Transit' || f.demo || !navigator.geolocation) return;
+    const id=navigator.geolocation.watchPosition(({coords})=>{
+      const now=Date.now();
+      if(now-lastSent.current<30000) return;
+      lastSent.current=now;
+      f.run('signal',{id:t.id,lat:coords.latitude,lon:coords.longitude});
+    },()=>{setTracking(false);f.showToast('Continuous GPS unavailable.','error');},{enableHighAccuracy:true,maximumAge:15000,timeout:12000});
+    return ()=>navigator.geolocation.clearWatch(id);
+  },[tracking,t.id,t.zone,t.status,f]);
   function position(){
     if(!navigator.geolocation)return f.showToast('Location unavailable.','error');
     navigator.geolocation.getCurrentPosition(({coords})=>f.run('signal',{id:t.id,lat:coords.latitude,lon:coords.longitude}),()=>f.showToast('Location was unavailable. No position saved.','error'),{timeout:12000});
@@ -38,7 +49,11 @@ export default function DriverTools({trip:t,locale}){
       {t.inspection==='Issue'&&<p role="alert">Departure held. Resolve the fault and inspect again.</p>}
     </details>}
     {['In Transit','Delivered','Completed'].includes(t.status)&&<details><summary>{s[10]} · {t.proofAt?'Saved':t.requireProof?'Required':'Add evidence'}</summary><Proof trip={t}/></details>}
-    {t.zone&&t.status==='In Transit'&&!f.demo&&<button className="secondary" onClick={position}>Share current position once</button>}
+    {t.zone&&t.status==='In Transit'&&!f.demo&&<div className="flex flex-wrap items-center gap-2 py-1">
+      <button className={tracking?'primary':'secondary'} onClick={()=>{lastSent.current=0;setTracking(v=>!v);}}>{tracking?'Stop live GPS':'Start live GPS'}</button>
+      <button className="secondary" onClick={position}>Share once</button>
+      {t.lastSignal&&<a className="text-xs font-semibold text-teal-700 underline" href={`https://www.google.com/maps?q=${t.lastSignal.lat},${t.lastSignal.lon}`} target="_blank" rel="noreferrer">Last ping ({t.lastSignal.km} km) ↗</a>}
+    </div>}
     <details><summary>{s[11]} · Khata</summary><Claim trip={t}/><p>Driver balance · {rupees(a.balance)}</p><LedgerRows trip={t} account={{...a,rows:a.rows.filter(r=>r.kind!=='Payment'&&r.kind!=='Waiting')}} review={false}/></details>
   </div>;
 }
